@@ -1,4 +1,4 @@
-# OT Studio（OT Tableau Studio）
+# OT Tableau Studio
 
 最適性理論のタブローを作成し、制約序列と勝者の関係を調べるオフラインツール。
 
@@ -11,7 +11,7 @@
 ## 開発
 
 - 本体は index.html に集約する。単一ファイルでのオフライン動作と既存JSONの互換性を保つ。
-- [v9.6の仕様書](docs/OT_Tableau_Studio_v9_6_spec.txt) と [導入時の原版](https://github.com/Nebrew/OT_Studio/tree/c8beb61ed2ecb5c57cb9c3862163b6e60bd6853c) を比較の基準にする。
+- [v9.6の仕様書](docs/OT_Tableau_Studio_v9_6_spec.txt) と [導入時の原版](https://github.com/Nebrew/OT_Tableau_Studio/tree/c8beb61ed2ecb5c57cb9c3862163b6e60bd6853c) を比較の基準にする。
 - main から作業ブランチを切り、変更内容と検証結果をPRに記載する。研究データはコミットしない。
 - 評価は evaluate、JSONの整形は normalize、画面描画は render、タブローの画像保存は exportImage から追える。
 
