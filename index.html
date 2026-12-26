@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
-<title>OT Tableau Studio v9.7 — 制約ライブラリ</title>
+<title>OT Tableau Studio v9.9 — 制約ライブラリ</title>
 <script>
   // Restore the local UI theme before first paint; projects and exports are unaffected.
   try{
@@ -533,6 +533,39 @@
 .libFields textarea,.libFields input{width:100%;min-width:0;font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--paper,#fff);color:inherit}
 #libDialog .actions{justify-content:flex-end;margin-top:14px}
 @media(max-width:480px){.libFields{grid-template-columns:1fr}}
+</style><style>
+.bar99,.item99{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px}
+.bar99{padding:10px 20px;color:var(--ink);border-bottom:1px solid var(--line)}
+.bar99 small{margin-left:auto;color:var(--muted)}
+.bar99 summary,#manager99 summary{cursor:pointer;font-weight:600;color:var(--brand)}
+.bar99 details[open]{flex-basis:100%;line-height:1.6}
+.bar99 details label{display:block;margin:8px 0}
+.bar99 textarea{width:100%;font:inherit}
+#manager99{width:min(94vw,760px);max-height:90vh;border-radius:16px;padding:18px;background:var(--paper);color:var(--ink);border:1px solid var(--line);font-size:13px}
+#menu99:not([hidden]){display:grid;position:fixed;z-index:1000;background:var(--paper);padding:6px;gap:3px;border-radius:10px;box-shadow:0 6px 24px #001a3540}
+.item99 details[open]{flex-basis:100%;overflow-wrap:anywhere}
+.item99 img{display:block;max-width:100%;margin:10px auto}
+#manager99::backdrop{background:#0e203866}
+#manager99 fieldset{border:0;padding:0;min-width:0}
+#manager99 h2{font-size:19px;margin:0 auto 0 0}
+#manager99 p{line-height:1.55;color:var(--muted)}
+#list99{max-height:46vh;overflow:auto;margin:14px 0}
+.item99{padding:9px 2px;border-top:1px solid var(--line);cursor:grab}
+.item99 span{max-width:35%;overflow-wrap:anywhere}
+.item99 [data-open99]{flex:1;white-space:normal;overflow-wrap:anywhere;text-align:left;justify-content:start}
+.item99 input{width:18px;height:18px}
+.violation.range99{outline:2px solid var(--brand);outline-offset:1px}
+.violation.range99:focus{outline:3px solid #eb9237}
+@media screen{
+.tablewrap{max-height:68vh;scroll-padding-top:100px}
+.tableau thead{position:sticky;top:0;z-index:4}
+}
+@media screen and (min-width:1000px){
+.tablewrap{scroll-padding-left:340px}
+.tableau .candcell,.tableau .candheader{position:sticky;left:0;z-index:2;background:var(--paper);box-shadow:1px 0 var(--line)}
+.tableau tr.winning .candcell{background:var(--paper)}
+}
+@media print{.bar99,#manager99,.violation.range99{outline:none}.bar99,#manager99{display:none}}
 </style></head>
 <body>
 <div class="shell">
@@ -541,7 +574,7 @@
       <div class="monogram" aria-hidden="true">OT</div>
       <div>
         <div class="eyebrow">Phonology Research Toolkit</div>
-        <h1>OT Tableau Studio <span id="appVersion" style="font-weight:500;font-size:12px;color:#71899a">v9.7</span></h1>
+        <h1>OT Tableau Studio <span id="appVersion" style="font-weight:500;font-size:12px;color:#71899a">v9.9</span></h1>
         <div class="subline">最適性理論のタブローと制約ライブラリを編集・保存</div>
       </div>
     </div>
@@ -554,6 +587,8 @@
         <span class="theme-state" id="themeLabel">ライト</span>
       </label>
       <button class="btn" id="importButton" title="保存済みJSONを読み込み">↥ JSONを読込</button>
+      <button class="btn" id="undo99" title="Ctrl / ⌘ + Z">↶ 元に戻す</button>
+      <button class="btn" id="redo99" title="Ctrl / ⌘ + Y または Shift + Z">↷ やり直す</button>
       <button class="btn primary" id="exportButton" title="すべての入力・候補・制約をJSON形式で保存">↧ JSONを保存</button>
       <button class="btn" id="resetButton" title="サンプルデータに戻す">↺ サンプルに戻す</button>
       <input type="file" id="fileInput" accept=".json,application/json" class="hidden">
@@ -585,6 +620,12 @@
     <main class="main">
       <section class="panel">
         <div class="topstripe"><div class="tabs" id="inputTabs" role="tablist" aria-label="入力形の切替"></div></div>
+        <div class="bar99">
+          <button class="btn small" id="manage99">一覧・一括出力</button>
+          <details><summary>キーボード操作</summary>
+          <p>矢印で移動、Tab で次のセル、Enter で下のセルに移動します。Shift＋矢印または Shift＋クリックで範囲を選択し、数字（0〜9）で一括入力、Delete で0、Esc で選択解除できます。</p>
+          <p>Ctrl（Macは⌘）＋ Z で元に戻し、Ctrl＋Y または Ctrl＋Shift＋Z でやり直します。文字入力中はブラウザの取り消しを使用します。履歴は開いている間の研究データのみが対象です。</p></details>
+          <small id="saved99" role="status"></small></div>
         <div id="mainContent"></div>
       </section>
       <div class="overview" id="overview" aria-live="polite"></div>
@@ -684,7 +725,7 @@
   </section>
   <section id="settingsWorkspace" class="settings-workspace hidden" aria-label="詳細設定">
     <section class="panel settings-panel">
-      <div class="settings-heading"><div><h2>詳細設定</h2><p class="hint">操作ボタンの表示と制約序列の評価方法をまとめて管理します。</p></div><span class="count">v9.7</span></div>
+      <div class="settings-heading"><div><h2>詳細設定</h2><p class="hint">操作ボタンの表示と制約序列の評価方法をまとめて管理します。</p></div><span class="count">v9.9</span></div>
       <div class="settings-grid">
         <section class="settings-card" aria-labelledby="operationsTitle">
           <h3 id="operationsTitle">操作ボタンの表示</h3>
@@ -778,6 +819,20 @@
       </div>
     </section>
   </section>
+  <div id="menu99" hidden></div>
+  <dialog id="manager99" aria-labelledby="managerTitle99">
+    <fieldset>
+      <div class="actions"><h2 id="managerTitle99">タブロー一覧</h2><button class="btn" id="close99">閉じる</button></div>
+      <p>行をドラッグするか、矢印で並べ替えます。入力名を押すとそのタブローが開きます。</p>
+      <div class="actions"><button class="btn small" id="all99">全選択／解除</button><span id="count99"></span>
+        <button class="btn primary" data-zip99="png">PNG一括保存</button>
+        <button class="btn" data-zip99="svg">SVG一括保存</button></div>
+      <p>仮序列やプレビューを除き、各入力の表示・評価設定に従ってZIPにまとめます。</p>
+      <div id="batch99" role="status"></div><div id="list99"></div>
+      <details><summary>別のJSONから入力を追加</summary><p>制約名・順序・表示状態・序列設定の一致するタブローJSONを選択してください。出典は現在のプロジェクトのものを使用します。</p>
+      <input id="join99" type="file" accept=".json,application/json" multiple></details>
+    </fieldset>
+  </dialog>
   <dialog id="libDialog" aria-labelledby="libCaption">
     <form id="libForm">
       <h2 id="libCaption"></h2>
@@ -797,16 +852,16 @@
       <div class="actions"><button type="button" id="libCancel" class="btn">キャンセル</button><button class="btn primary" type="submit">保存</button></div>
     </form>
   </dialog>
-  <footer>OT Tableau Studio <span id="footerVersion">v9.7</span> · 本体・ライブラリはオフライン動作 · 文献リンクを開く際のみ外部サイトへ移動<br>© 2026 Daisuke SAKUMOTO · <span style="overflow-wrap:anywhere">問い合わせ窓口：sakumoto.daisuke.p60[at]kyoto-u.jp</span>
+  <footer>OT Tableau Studio <span id="footerVersion">v9.9</span> · 本体・ライブラリはオフライン動作 · 文献リンクを開く際のみ外部サイトへ移動<br>© 2026 Daisuke SAKUMOTO · <span style="overflow-wrap:anywhere">問い合わせ窓口：sakumoto.daisuke.p60[at]kyoto-u.jp</span>
 <details style="margin:6px auto;max-width:760px;text-align:left"><summary style="cursor:pointer;text-align:right">ライセンス全文 / Research Tool Sharing License 1.0</summary>
 <p>利用者の登録データおよび第三者の著作物は本ライセンスの対象外です。</p>
 <pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 system-ui;color:inherit"># Research Tool Sharing License 1.0 (RTSL-1.0)
 
-OT Tableau Studio v9.7 · © 2026 Daisuke SAKUMOTO
+OT Tableau Studio v9.9 · © 2026 Daisuke SAKUMOTO
 
-Daisuke SAKUMOTO releases the original code and interface assets of OT Tableau Studio v9.7 under the terms below. Earlier releases are outside this notice. Third-party components retain their own licenses.
+Daisuke SAKUMOTO releases the original code and interface assets of OT Tableau Studio v9.9 under the terms below. Earlier releases are outside this notice. Third-party components retain their own licenses.
 
-本条件の適用対象は OT Tableau Studio v9.7 の独自コードと画面構成用の素材です。旧版は対象外です。第三者の構成要素には各ライセンスが適用されます。
+本条件の適用対象は OT Tableau Studio v9.9 の独自コードと画面構成用の素材です。旧版は対象外です。第三者の構成要素には各ライセンスが適用されます。
 
 Contact / 問い合わせ窓口：`sakumoto.daisuke.p60[at]kyoto-u.jp`
 
@@ -872,8 +927,9 @@ To the extent permitted by applicable law, the Software is provided as is, witho
 (()=>{'use strict';
   // Library seed is bundled to keep the app fully offline.
   const emptyLibrary=()=>validateLibrary({schema:'ot-roa-candidate-library-v0.1',sources:[],constraints:[]});
-  const APP_VERSION='v9.7';
-  const STORE_KEY='ot-tableau-studio-v9-7', LEGACY_STORE_KEYS=['ot-tableau-studio-v9-6','ot-tableau-studio-v9-5-4','ot-tableau-studio-v9-5-3','ot-tableau-studio-v9-5-2','ot-tableau-studio-v9-5-1','ot-tableau-studio-v9-5','ot-tableau-studio-v9-4-1','ot-tableau-studio-v9-4','ot-tableau-studio-v9-3-2','ot-tableau-studio-v9-3-1','ot-tableau-studio-v9-3','ot-tableau-studio-v9-2-2','ot-tableau-studio-v9-2-1','ot-tableau-studio-v9-2','ot-tableau-studio-v9','ot-tableau-studio-v8-1','ot-tableau-studio-v8','ot-tableau-studio-v7-1','ot-tableau-studio-v7','ot-tableau-studio-v6','ot-tableau-studio-v1'];
+  const APP_VERSION='v9.9';
+  const STORE_KEY='ot-tableau-studio-v9-9', LEGACY_STORE_KEYS=['ot-tableau-studio-v9-7','ot-tableau-studio-v9-6','ot-tableau-studio-v9-5-4','ot-tableau-studio-v9-5-3','ot-tableau-studio-v9-5-2','ot-tableau-studio-v9-5-1','ot-tableau-studio-v9-5','ot-tableau-studio-v9-4-1','ot-tableau-studio-v9-4','ot-tableau-studio-v9-3-2','ot-tableau-studio-v9-3-1','ot-tableau-studio-v9-3','ot-tableau-studio-v9-2-2','ot-tableau-studio-v9-2-1','ot-tableau-studio-v9-2','ot-tableau-studio-v9','ot-tableau-studio-v8-1','ot-tableau-studio-v8','ot-tableau-studio-v7-1','ot-tableau-studio-v7','ot-tableau-studio-v6','ot-tableau-studio-v1'];
+  const PROJECT_BYTES=32*1024*1024;
   const MAX_INPUTS=100,MAX_CONSTRAINTS=100,MAX_CANDIDATES=500,MAX_JSON_BYTES=2_000_000;
   const LIBRARY_STORE_KEY='ot-tableau-studio-user-library-v1', OLD_LIBRARY_KEY='ot-tableau-studio-v9-roa-library', MAX_LIBRARY_ITEMS=500;
   const $=s=>document.querySelector(s);
@@ -1183,7 +1239,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
           if(id&&(val==='mask'||val==='exclude'))tableauOverrides[id]=val;
         }
       }
-      return {id:stableId(old.id,'in',inputIds),label:String(old.label??`入力${ii+1}`).slice(0,300),candidates,tableauOverrides};
+      return {id:stableId(old.id,'in',inputIds),title:String(old.title??'').slice(0,120),memo:String(old.memo??'').slice(0,4000),label:String(old.label??`入力${ii+1}`).slice(0,300),candidates,tableauOverrides};
     });
     const prevIndex=input.inputs.findIndex(x=>x?.id===input.activeInputId);
     const partialEdges=(Array.isArray(input.partialEdges)?input.partialEdges:[]).map(e=>({from:conMap.get(String(e.from)),to:conMap.get(String(e.to))}));
@@ -1201,7 +1257,305 @@ To the extent permitted by applicable law, the Software is provided as is, witho
   // Derived, session-only exploration; never stored in localStorage or project JSON.
   let rankingExplorer=null;
   let explorerRequestId=0;
-  function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){console.warn('ブラウザ内保存不可',e);}}
+  // Project history excludes navigation and UI-only selections.
+  const past=[],future=[];
+  let last=JSON.stringify(state),lastField=null,lastTime=0;
+  function checkpoint(value,field,time){
+    if(value===last)return;
+    const prev=JSON.parse(last);
+    prev.activeInputId=state.activeInputId;
+    if(JSON.stringify(prev)!==value){
+      if(!field||field!==lastField||time-lastTime>850)past.push(last);
+      future.length=0;
+      lastField=field;lastTime=time;
+      let size=0;
+      for(let i=past.length-1;i>=0;i--){
+        size+=past[i].length;
+        if(i<past.length-50||(size>12000000&&i<past.length-1)){past.splice(0,i+1);break;}
+      }
+    }else lastField=null;
+    last=value;
+  }
+  function save(){
+    const field=document.activeElement;
+    checkpoint(JSON.stringify(state),field?.matches('input[type=text],textarea,input.violation')?field:null,Date.now());
+    $('#undo99').disabled=!past.length;$('#redo99').disabled=!future.length;
+    const status=$('#saved99');
+    try{localStorage.setItem(STORE_KEY,last);status.textContent='自動保存済み';status.removeAttribute('style');}
+    catch{status.textContent='自動保存できません。JSONを保存してください。';status.style.color='#c75027';}
+  }
+  function resetPreview99(){
+    strictPreviewIds=null;tableauProbeOn=false;probeOrderIds=null;probeInputId=null;
+    diagnosedCandidateId=null;rankingExplorer=null;explorerRequestId++;rankingSource='base';
+  }
+  function restore99(back){
+    const stack=back?past:future;
+    if(!stack.length)return;
+    (back?future:past).push(last);
+    last=stack.pop();state=JSON.parse(last);lastField=null;
+    resetPreview99();render();notify(back?'元に戻しました。':'やり直しました。');
+  }
+  function cloneInput99(source){
+    const copy=JSON.parse(JSON.stringify(source));
+    copy.id=uid('in');
+    for(const c of copy.candidates)c.id=uid('cand');
+    return copy;
+  }
+  function duplicate99(){
+    const source=selectedInput();
+    if(!source||state.inputs.length>=MAX_INPUTS)return notify('入力は最大100件です。');
+    const copy=cloneInput99(source);
+    copy.title=((source.title||source.label||'入力').slice(0,110)+'（複製）');
+    state.inputs.splice(state.inputs.indexOf(source)+1,0,copy);
+    state.activeInputId=copy.id;resetPreview99();render();
+    $('#inputTabs .active')?.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  function move99(from,to){
+    const i=state.inputs.findIndex(x=>x.id===from);
+    if(i<0||to<0||to>=state.inputs.length||i===to)return;
+    state.inputs.splice(to,0,state.inputs.splice(i,1)[0]);
+    render();if($('#manager99').open)list99();
+  }
+  // Merge only compatible analyses. Map constraint IDs by ordered names.
+  function append99(base,other){
+    if(base.inputs.length+other.inputs.length>MAX_INPUTS)throw Error('入力の合計が100件を超えます。');
+    const signature=s=>{
+      const pos=id=>s.constraints.findIndex(c=>c.id===id);
+      return JSON.stringify([s.rankingMode,s.tieMode,s.constraints.map(c=>[c.name,!!c.tieWithPrevious,!!c.hidden]),
+        ...[s.partialEdges,s.partialNegatives,s.partialTies].map(edges=>(edges||[]).map(e=>Array.isArray(e)?e.map(pos).sort():[pos(e.from),pos(e.to)]).sort())]);
+    };
+    if(signature(base)!==signature(other)||new Set(other.constraints.map(c=>c.name)).size!==other.constraints.length)
+      throw Error('制約名・順序・表示状態・序列設定が一致し、制約名が重複しないデータを選んでください。');
+    const remap=obj=>Object.fromEntries(other.constraints.flatMap((c,i)=>Object.hasOwn(obj||{},c.id)?[[base.constraints[i].id,obj[c.id]]]:[]));
+    const inputs=other.inputs.map(x=>{
+      const copy=cloneInput99(x);
+      copy.tableauOverrides=remap(copy.tableauOverrides);
+      for(const c of copy.candidates)c.violations=remap(c.violations);
+      return copy;
+    });
+    return {...base,inputs:[...base.inputs,...inputs]};
+  }
+  async function join99(files){
+    const start=last;
+    try{
+      let result=state;
+      for(const file of files){
+        if(file.size>PROJECT_BYTES)throw Error('ファイルの上限は32 MBです。');
+        result=append99(result,normalize(JSON.parse(await file.text())));
+      }
+      if(last!==start)throw Error('編集中のため、もう一度お試しください。');
+      if(new Blob([JSON.stringify(result,null,2)]).size>=PROJECT_BYTES)throw Error('結合後のJSONが32 MBを超えます。');
+      if(!confirm('現在の制約と出典を維持して、入力を'+(result.inputs.length-state.inputs.length)+'件追加しますか？'))return;
+      state=result;resetPreview99();render();list99();
+    }catch(err){alert('結合できませんでした。'+err.message);}
+  }
+  const picked99=new Set();
+  function list99(){
+    $('#list99').innerHTML=state.inputs.map((x,i)=>`
+      <div class="item99" data-row99="${esc(x.id)}" draggable="true">
+        <input type="checkbox" aria-label="入力${i+1}を選択" data-pick99="${esc(x.id)}" ${picked99.has(x.id)?'checked':''}>
+        <button class="btn" data-open99="${esc(x.id)}">⠿ ${i+1}. ${esc(x.title||x.label||'無題')}</button>
+        <span>${x.title?esc(x.label)+' · ':''}${x.candidates.length}候補</span>
+        <button class="btn small" data-move99="-1" aria-label="上へ" ${i?'':'disabled'}>↑</button>
+        <button class="btn small" data-move99="1" aria-label="下へ" ${i===state.inputs.length-1?'disabled':''}>↓</button>
+        <details data-preview99="${i}"><summary>プレビュー</summary><img alt="タブローのプレビュー"><p>${esc(x.memo||'')}</p></details>
+      </div>`).join('');
+    count99();
+  }
+  function count99(){
+    $('#count99').textContent=picked99.size+' / '+state.inputs.length+' 件選択';
+    for(const b of document.querySelectorAll('[data-zip99]'))b.disabled=!picked99.size;
+  }
+  // ZIP store method, UTF-8 names. No external dependencies or network.
+  function zip99(files){
+    const parts=[],directory=[],encoder=new TextEncoder();
+    let offset=0,dirSize=0;
+    const header=n=>new DataView(new ArrayBuffer(n));
+    const put=(h,i,v)=>h.setUint32(i,v,true),short=(h,i,v)=>h.setUint16(i,v,true);
+    for(const {name,data} of files){
+      let crc=-1;
+      for(const b of data){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+      const filename=encoder.encode(name),local=header(30),central=header(46);
+      put(local,0,0x04034b50);short(local,4,20);short(local,6,2048);short(local,12,33);
+      put(local,14,~crc);put(local,18,data.length);put(local,22,data.length);short(local,26,filename.length);
+      put(central,0,0x02014b50);short(central,4,20);
+      new Uint8Array(central.buffer).set(new Uint8Array(local.buffer,4),6);put(central,42,offset);
+      parts.push(local.buffer,filename,data);directory.push(central.buffer,filename);
+      offset+=30+filename.length+data.length;dirSize+=46+filename.length;
+    }
+    const end=header(22);put(end,0,0x06054b50);short(end,8,files.length);short(end,10,files.length);
+    put(end,12,dirSize);put(end,16,offset);
+    return new Blob([...parts,...directory,end.buffer],{type:'application/zip'});
+  }
+  function standardFigure99(x){
+    const active=state.activeInputId,strict=strictPreviewIds,probe=tableauProbeOn;
+    try{state.activeInputId=x.id;strictPreviewIds=null;tableauProbeOn=false;return buildSVG();}
+    finally{state.activeInputId=active;strictPreviewIds=strict;tableauProbeOn=probe;}
+  }
+  async function batch99(ext){
+    const files=[],errors=[],dlg=$('#manager99'),box=$('#batch99');
+    dlg.querySelector('fieldset').disabled=true;
+    try{
+      await document.fonts?.ready;
+      for(const [i,x] of state.inputs.entries()){
+        if(!dlg.open)return;
+        if(!picked99.has(x.id))continue;
+        box.textContent=(i+1)+' 件目を作成中…';
+        try{
+          const fig=standardFigure99(x);
+          const data=ext==='svg'?new TextEncoder().encode(fig.xml):new Uint8Array(await (await png99(fig)).arrayBuffer());
+          const title=(x.title||x.label||'tableau').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,50);
+          files.push({name:String(i+1).padStart(3,'0')+'-'+title+'.'+ext,data});
+        }catch(e){errors.push((i+1)+' 番：'+e.message);}
+      }
+      if(!dlg.open)return;
+      if(files.length)downloadBlob(zip99(files),'OT-tableaux-'+ext+'.zip');
+      box.textContent=files.length+'件を書き出しました。'+errors.join(' / ');
+    }finally{dlg.querySelector('fieldset').disabled=false;}
+  }
+  let anchor99=null,range99=[],click99=false,drag99=null;
+  function select99(cell,extend){
+    if(!extend||!anchor99?.isConnected)anchor99=cell;
+    for(const c of range99)c.classList.remove('range99');
+    const row=c=>c.closest('tr').sectionRowIndex,col=c=>c.closest('td').cellIndex;
+    const table=cell.closest('tbody');
+    range99=[];
+    for(let i=Math.min(row(anchor99),row(cell));i<=Math.max(row(anchor99),row(cell));i++){
+      for(let j=Math.min(col(anchor99),col(cell));j<=Math.max(col(anchor99),col(cell));j++){
+        const el=table.rows[i].cells[j].querySelector('.violation');
+        el.classList.add('range99');range99.push(el);
+      }
+    }
+    cell.focus();cell.select();
+  }
+  function write99(cells,fn){
+    const rows=new Map(selectedInput().candidates.map(c=>[c.id,c]));
+    for(const el of cells){
+      const v=Math.max(0,Math.min(9999,fn(Number(el.value))));
+      el.value=v;rows.get(el.dataset.violation).violations[el.dataset.constraint]=v;
+    }
+    lastField=null;updateWinnersWithoutRerender();lastField=null;
+  }
+  function install99(){
+    $('#undo99').onclick=()=>restore99(true);
+    $('#redo99').onclick=()=>restore99(false);
+    $('#manage99').onclick=()=>{
+      picked99.clear();if(selectedInput())picked99.add(selectedInput().id);
+      $('#batch99').textContent='';list99();$('#manager99').showModal();
+    };
+    $('#close99').onclick=()=>$('#manager99').close();
+    $('#join99').onchange=e=>{const files=[...e.target.files];e.target.value='';if(files.length)join99(files);};
+    $('#all99').onclick=()=>{
+      if(picked99.size===state.inputs.length)picked99.clear();
+      else for(const x of state.inputs)picked99.add(x.id);
+      list99();
+    };
+    document.addEventListener('change',e=>{
+      const t=e.target;
+      if(t.dataset.pick99){if(t.checked)picked99.add(t.dataset.pick99);else picked99.delete(t.dataset.pick99);count99();}
+      if(t.id==='click99'){click99=t.checked;renderMain();}
+    });
+    document.addEventListener('input',e=>{
+      const key=e.target.dataset.meta99;
+      if(key){selectedInput()[key]=e.target.value;save();}
+    });
+    document.addEventListener('change',e=>{
+      if(e.target.dataset.meta99)$('#inputTabs').innerHTML=tabsHtml();
+    });
+    document.addEventListener('click',e=>{
+      const t=e.target.closest('button');
+      if(t?.id==='dup99')duplicate99();
+      if(t?.dataset.zip99)batch99(t.dataset.zip99);
+      if(t?.dataset.open99){$('#manager99').close();state.activeInputId=t.dataset.open99;resetPreview99();render();}
+      if(t?.dataset.move99){
+        const id=t.closest('[data-row99]').dataset.row99;
+        move99(id,state.inputs.findIndex(x=>x.id===id)+Number(t.dataset.move99));
+      }
+      if(!e.target.matches('.violation'))return;
+      const cell=e.target;
+      select99(cell,e.shiftKey);
+      if(click99&&!e.shiftKey&&e.detail===1){write99([cell],n=>n+1);cell.select();}
+    });
+    const menu=$('#menu99');
+    document.addEventListener('contextmenu',e=>{
+      menu.hidden=true;
+      const cell=e.target.closest('.violation'),row=e.target.closest('.candcell'),con=e.target.closest('[data-order]');
+      if(!editMode||workspaceView!=='tableau'||e.shiftKey||(!cell&&e.target.closest('input,textarea'))||(!cell&&!row&&!con))return;
+      e.preventDefault();
+      if(cell&&!range99.includes(cell))select99(cell,false);
+      const targets=range99.slice();
+      if(cell&&click99)return write99(targets,n=>n-1);
+      const id=row?.closest('tr').dataset.candidateRow,i=Number(con?.dataset.order);
+      const options=cell?[
+        ['違反数 ＋1',()=>write99(targets,n=>n+1)],['違反数 −1',()=>write99(targets,n=>n-1)],['0 に戻す',()=>write99(targets,()=>0)]
+      ]:row?[
+        ['候補を複製',()=>duplicateCandidate(id)],['非表示',()=>toggleCandidate(id)],['候補を削除',()=>removeCandidate(id)]
+      ]:[
+        ['この入力の列表示を切替',()=>toggleTableauConstraint(i)],['全体の表示を切替',()=>toggleConstraint(i)],['制約を削除',()=>removeConstraint(i)]
+      ];
+      menu.replaceChildren();
+      for(const [name,action] of options){
+        const b=document.createElement('button');b.textContent=name;b.className='btn small';
+        b.onclick=()=>{menu.hidden=true;action();};menu.append(b);
+      }
+      menu.hidden=false;
+      menu.style.left=Math.max(0,Math.min(e.clientX,innerWidth-menu.offsetWidth-6))+'px';
+      menu.style.top=Math.max(0,Math.min(e.clientY,innerHeight-menu.offsetHeight-6))+'px';
+    });
+    document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.hidden=true;});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.hidden=true;});
+    document.addEventListener('toggle',e=>{
+      if(!e.target.matches('details[data-preview99]')||!e.target.open)return;
+      const image=e.target.querySelector('img');
+      if(image.hasAttribute('src'))return;
+      try{
+        const fig=standardFigure99(state.inputs[Number(e.target.dataset.preview99)]);
+        image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fig.xml);
+      }catch(err){image.alt=err.message;}
+    },true);
+    document.addEventListener('focusin',e=>{
+      if(e.target.matches('.violation')&&!range99.includes(e.target))select99(e.target,false);
+    });
+    document.addEventListener('pointerdown',e=>{
+      if(e.shiftKey&&e.target.matches('.violation'))e.preventDefault();
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.isComposing||document.querySelector('dialog[open]'))return;
+      const c=e.target,k=e.key,ctrl=e.ctrlKey||e.metaKey;
+      if(ctrl&&['z','y'].includes(k.toLowerCase())&&!e.altKey){
+        if(!c.matches('.violation')&&c.matches('input,textarea,[contenteditable]'))return;
+        if(workspaceView==='library'||workspaceView==='settings')return;
+        e.preventDefault();restore99(k.toLowerCase()==='z'&&!e.shiftKey);return;
+      }
+      if(!c.matches('.violation')||ctrl||e.altKey)return;
+      const cells=range99.includes(c)?range99:[c];
+      if(k==='Delete'||(cells.length>1&&k==='Backspace')){e.preventDefault();write99(cells,()=>0);return;}
+      if(cells.length>1&&/^\d$/.test(k)){e.preventDefault();write99(cells,()=>Number(k));return;}
+      if(k==='Escape'){select99(c,false);return;}
+      const delta={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowRight:[0,1],ArrowLeft:[0,-1],Enter:[e.shiftKey?-1:1,0]};
+      if(k==='Tab'){
+        const all=[...c.closest('tbody').querySelectorAll('.violation')],next=all[all.indexOf(c)+(e.shiftKey?-1:1)];
+        if(next){e.preventDefault();select99(next,false);}return;
+      }
+      if(!Object.hasOwn(delta,k))return;
+      e.preventDefault();
+      const [dr,dc]=delta[k],row=c.closest('tr');
+      const next=row.parentElement.rows[row.sectionRowIndex+dr]?.cells[c.closest('td').cellIndex+dc]?.querySelector('.violation');
+      if(next)select99(next,e.shiftKey&&k!=='Enter');
+    });
+    const dragTarget=t=>t.closest('[data-switch-input],[data-row99]');
+    const idOf=t=>t.dataset.switchInput||t.dataset.row99;
+    document.addEventListener('dragstart',e=>{
+      const t=dragTarget(e.target);if(!t)return;
+      drag99=idOf(t);e.dataTransfer.setData('text/plain',drag99);e.dataTransfer.effectAllowed='move';
+    });
+    document.addEventListener('dragover',e=>{if(drag99&&dragTarget(e.target))e.preventDefault();});
+    document.addEventListener('drop',e=>{
+      const t=dragTarget(e.target);if(!drag99||!t)return;
+      e.preventDefault();move99(drag99,state.inputs.findIndex(x=>x.id===idOf(t)));drag99=null;
+    });
+    document.addEventListener('dragend',()=>drag99=null);
+  }
   function selectedInput(){return state.inputs.find(i=>i.id===state.activeInputId)||state.inputs[0]||null;}
   function visibleCandidates(input){return input?.candidates.filter(c=>!c.hidden)??[];}
   function visibleConstraints(){return state.constraints.filter(c=>!c.hidden);}
@@ -1488,7 +1842,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     $('#tieMode').value=state.tieMode;
     $('#tieHelp').textContent=state.rankingMode==='partial'?'部分序列モードでは、登録された関係に適合する厳密序列のみを評価します。線形モードのPareto設定は適用しません。':modeHint();
   }
-  function tabsHtml(){return state.inputs.map((input,i)=>`<button class="tab ${input.id===selectedInput()?.id?'active':''}" data-switch-input="${esc(input.id)}" role="tab" aria-selected="${input.id===selectedInput()?.id}" title="${esc(input.label)}">${formatHtml(input.label||`入力${i+1}`)}</button>`).join('')+'<button class="tabadd" data-add-input title="入力形式を追加">＋ 入力を追加</button>';}
+  function tabsHtml(){return state.inputs.map((input,i)=>`<button class="tab ${input.id===selectedInput()?.id?'active':''}" draggable="true" data-switch-input="${esc(input.id)}" role="tab" aria-selected="${input.id===selectedInput()?.id}" title="${esc(input.label)}">${formatHtml(input.title||input.label||`入力${i+1}`)}</button>`).join('')+'<button class="tabadd" data-add-input title="入力形式を追加">＋ 入力を追加</button>';}
   function violationStars(n,isFatal){
     if(n===0)return '';
     const stars=n<=12?'*'.repeat(n):'* × '+n;
@@ -1604,6 +1958,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
         <div class="toolset">
           <div class="switch" role="group" aria-label="表示モード"><button class="modebutton ${edit?'active':''}" data-mode="edit">✎ 編集</button><button class="modebutton ${!edit?'active':''}" data-mode="view">▦ タブロー</button></div>
           <label class="probe-toggle ${tableauProbeOn?'is-active':''}" title="制約名をドラッグして仮の厳密序列で再評価。元の制約序列には影響しない"><input id="tableauProbeToggle" type="checkbox" ${tableauProbeOn?'checked':''}> 仮序列をドラッグ検証</label>
+          <button id="dup99" class="btn small">入力を複製</button>
           <button class="btn small danger" data-delete-input title="現在の入力形を削除">入力を削除</button>
           <button class="btn small" data-export-image="png" title="表示中のタブローを高解像度PNG画像で保存">↓ PNG</button>
           <button class="btn small" data-export-image="svg" title="表示中のタブローをSVG画像で保存">↓ SVG</button>
@@ -1613,7 +1968,12 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       <div class="metricrow"><span class="metric"><strong>${candidates.length} / ${input.candidates.length}</strong> 候補（表示 / 登録）</span><span class="metric"><strong>${constraints.length} / ${state.constraints.length}</strong> 制約（表示 / 登録）</span><span class="metric good" id="winnerCount"><strong>${evaluation.indeterminate?'判定保留':evaluation.winners.size}</strong> ${evaluation.indeterminate?'（計算上限）':'最適候補'}</span>${evaluation.approximate?'<span class="badge-warning">近似評価に切替</span>':''}</div>
     </div><div id="diagnosisPanel" aria-live="polite" class="diagnosis-inline"></div>`;
     const perInputSettings=`<details class="tableau-view-settings" id="tableauSettings" ${tableauSettingsOpen?'open':''}><summary>この入力だけの制約表示・評価（${visibleConstraints().filter(c=>tableauSetting(input,c.id)!=='show').length}件を変更中）</summary><p class="tableau-view-help">左側の目ボタンとここでの「列のみ非表示」は同じ操作。勝者判定と全体図には残ります。「評価から除外」は判定からも外すが全体図には残ります。「全」ボタンだけは全体図からも除外します。設定は入力形ごとに独立し、JSONにも保存されます。</p><div class="tableau-control-list">${visibleConstraints().map(c=>`<label class="tableau-control"><span class="tableau-control-name">${esc(c.name||'(無題)')}</span><select data-tableau-setting="${esc(c.id)}" aria-label="${esc(c.name)} のタブロー表示"><option value="show" ${tableauSetting(input,c.id)==='show'?'selected':''}>表示＋評価</option><option value="mask" ${tableauSetting(input,c.id)==='mask'?'selected':''}>列のみ非表示</option><option value="exclude" ${tableauSetting(input,c.id)==='exclude'?'selected':''}>評価から除外</option></select></label>`).join('')}</div><button class="btn small" data-reset-tableau-settings>この入力の設定をすべて元に戻す</button></details>`;
-    const copySettings=edit?`<div class="candidate-copy-settings"><label for="candidateCopyMode">⧉ 候補の複製設定</label><select id="candidateCopyMode" aria-label="候補を複製する際にコピーする内容"><option value="name" ${state.copyMode==='name'?'selected':''}>名前のみ（違反数0・表示）</option><option value="name-violations" ${state.copyMode==='name-violations'?'selected':''}>名前＋違反数（表示）</option><option value="all" ${state.copyMode==='all'?'selected':''}>名前＋違反数＋非表示状態</option></select><span class="candidate-copy-help">設定はすべての入力形に共通・JSONにも保存。新しい候補は元の直後へ。矢印はスマートフォンでも使用できます。</span></div>`:'';
+    const copySettings=edit?`<div class="bar99">
+      <label><input type="checkbox" id="click99" ${click99?'checked':''}> クリック入力（左＋1／右−1）</label>
+      <details><summary>タイトル・分析メモ</summary>
+      <label>タブ名<input class="textinput" data-meta99="title" maxlength="120" placeholder="空欄の場合は基底形" value="${esc(input.title||'')}"></label>
+      <label>分析メモ<textarea class="textinput" data-meta99="memo" rows="3" maxlength="4000">${esc(input.memo||'')}</textarea></label>
+      <small>タブローJSONに保存します。画像には含めません。</small></details></div><div class="candidate-copy-settings"><label for="candidateCopyMode">⧉ 候補の複製設定</label><select id="candidateCopyMode" aria-label="候補を複製する際にコピーする内容"><option value="name" ${state.copyMode==='name'?'selected':''}>名前のみ（違反数0・表示）</option><option value="name-violations" ${state.copyMode==='name-violations'?'selected':''}>名前＋違反数（表示）</option><option value="all" ${state.copyMode==='all'?'selected':''}>名前＋違反数＋非表示状態</option></select><span class="candidate-copy-help">設定はすべての入力形に共通・JSONにも保存。新しい候補は元の直後へ。矢印はスマートフォンでも使用できます。</span></div>`:'';
     const probeIssues=tableauProbeOn?probeConflicts(input):[];
     const probeAlert=probeIssues.length?`<div class="probe-alert" role="alert"><strong>⚠ 登録済みの序列と不一致（${probeIssues.length}件）</strong><div>${probeIssues.slice(0,6).map(t=>esc(t)).join('<br>')}${probeIssues.length>6?'<br>…ほかにも不一致あり':''}</div><small>これは仮の序列。矛盾していても検証は続行できます。</small></div>`:'<div class="probe-safe">登録済みの序列関係との明示的な矛盾は検出されていません。</div>';
     const previewBanner=tableauProbeOn&&strict?`<div class="strictpreview probe-banner" role="status"><div class="strictpreview-body"><strong>⚗ 一時検証モード：制約名をドラッグして入れ替え</strong><div class="strictpreview-order">${strict.map(c=>formatHtml(c.name||'(無題)',true)).join(' ≫ ')}</div><div class="strictpreview-detail">この仮の序列で☞・*!・PNG・SVGを再評価。元の制約序列、樹形図、JSONは変更されません。</div>${probeAlert}</div><button class="btn small" data-stop-probe>↩ 検証を終了</button></div>`:strict?`<div class="strictpreview role="status"><div class="strictpreview-body"><strong>厳密序列のプレビュー中</strong><div class="strictpreview-order">${strict.map(c=>formatHtml(c.name||'(無題)',true)).join(' ≫ ')}</div><div class="strictpreview-detail">この序列で☞と*!を判定し、列の順序と画像出力にも反映。元の同位関係は保持されます。</div></div><button class="btn small" data-clear-preview>↩ 同位の評価に戻す</button></div>`:'';
@@ -1893,16 +2253,18 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     if(!confirm(`候補「${cand.label}」を削除しますか？`))return;
     input.candidates=input.candidates.filter(c=>c.id!==id);if(diagnosedCandidateId===id)diagnosedCandidateId=null;render();}
   function updateWinnersWithoutRerender(){const input=selectedInput();if(!input)return;const result=evaluate(input),candidates=visibleCandidates(input);
+    const rowMap=new Map([...document.querySelectorAll('[data-candidate-row]')].map(r=>[r.dataset.candidateRow,r]));
     for(let i=0;i<candidates.length;i++){
       const id=candidates[i].id, win=result.winners.has(i);
-      const row=[...document.querySelectorAll('[data-candidate-row]')].find(e=>e.dataset.candidateRow===id);
+      const row=rowMap.get(id);
       if(!row)continue;
       row.classList.toggle('winning',win);
       const point=row.querySelector('[data-winner]');if(point){point.textContent=win?'☞':'·';point.classList.toggle('winner',win);}
       const status=row.querySelector('[data-status]');if(status)status.textContent=result.indeterminate?'判定保留':win?'最適候補':'非最適候補';
       const button=row.querySelector('[data-diagnosis-button]');if(button)button.innerHTML=candidateButton('diagnosis')?diagnosticButtonHTML(candidates[i],i,input,result):'';
+      const cellMap=new Map([...row.querySelectorAll('[data-vcell]')].map(td=>[td.dataset.vcell,td]));
       for(const con of state.constraints){
-        const td=[...row.querySelectorAll('[data-vcell]')].find(e=>e.dataset.vcell===id+'-'+con.id);
+        const td=cellMap.get(id+'-'+con.id);
         if(!td)continue;
         const isFatal=result.fatal.get(i)===con.id&&penalty(candidates[i],con)>0;
         td.classList.toggle('fatal-cell',isFatal);
@@ -2003,16 +2365,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
-  async function exportImage(ext){
-    try{
-      if(document.fonts?.ready)await document.fonts.ready;
-      const figure=buildSVG();
-      const cleaned=selectedInput().label.replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,'_').slice(0,55).replace(/^-+|-+$/g,'');
-      const filename='OT-tableau'+(cleaned?'-'+cleaned:'')+(tableauProbeOn?'-probe':activeStrictOrder()?'-strict':'')+'.'+ext;
-      if(ext==='svg'){
-        downloadBlob(new Blob([figure.xml],{type:'image/svg+xml;charset=utf-8'}),filename);
-        notify('SVG（拡大しても鮮明）を書き出しました。');return;
-      }
+  async function png99(figure){
       const scale=3;
       const w=Math.ceil(figure.width*scale),h=Math.ceil(figure.height*scale);
       if(w>16384||h>16384||w*h>45000000)throw Error('PNGには表が大きすぎるため、SVGで保存してください。');
@@ -2026,8 +2379,20 @@ To the extent permitted by applicable law, the Software is provided as is, witho
         ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
         ctx.drawImage(img,0,0,w,h);
         const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNGの作成に失敗しました。')),'image/png'));
-        downloadBlob(blob,filename);
+        return blob;
       }finally{URL.revokeObjectURL(url);}
+  }
+  async function exportImage(ext){
+    try{
+      if(document.fonts?.ready)await document.fonts.ready;
+      const figure=buildSVG();
+      const cleaned=selectedInput().label.replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,'_').slice(0,55).replace(/^-+|-+$/g,'');
+      const filename='OT-tableau'+(cleaned?'-'+cleaned:'')+(tableauProbeOn?'-probe':activeStrictOrder()?'-strict':'')+'.'+ext;
+      if(ext==='svg'){
+        downloadBlob(new Blob([figure.xml],{type:'image/svg+xml;charset=utf-8'}),filename);
+        notify('SVG（拡大しても鮮明）を書き出しました。');return;
+      }
+      downloadBlob(await png99(figure),filename);
       notify('高解像度PNGを書き出しました。');
     }catch(err){notify('画像を保存できませんでした: '+err.message);console.warn(err);}
   }
@@ -3018,7 +3383,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ot-tableau-data.json';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('JSONを書き出しました。');
   }
   async function importJSON(file){if(!file)return;
-    if(file.size>MAX_JSON_BYTES)return notify('JSONが大きすぎます（最大2 MB）。');
+    if(file.size>PROJECT_BYTES)return notify('JSONが大きすぎます（最大32 MB）。');
     try{const parsed=JSON.parse(await file.text());const loaded=normalize(parsed);
       if(!confirm('読み込んだJSONで現在の入力・候補・制約を置き換えますか？'))return;
       state=loaded;strictPreviewIds=null;tableauProbeOn=false;probeOrderIds=null;probeInputId=null;editMode=true;render();notify('JSONを読み込みました。');
@@ -3174,7 +3539,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       }return;
     }
     if(t.hasAttribute('data-cand-name')){const cand=selectedInput()?.candidates.find(c=>c.id===t.dataset.candName);if(cand)cand.label=t.value;updateFormatPreview(t.nextElementSibling,t.value,false);save();return;}
-    if(t.hasAttribute('data-con-name')){const c=state.constraints[Number(t.dataset.conName)];if(c)c.name=t.value;updateFormatPreview(t.nextElementSibling,t.value,true);save();return;}
+    if(t.hasAttribute('data-con-name')){const c=state.constraints[Number(t.dataset.conName)];if(c){c.name=t.value;renderMain();}updateFormatPreview(t.nextElementSibling,t.value,true);save();return;}
     if(t.id==='inputTitle'){const i=selectedInput();if(i)i.label=t.value;updateFormatPreview(t.nextElementSibling,t.value,false);save();return;}
     if(t.id==='treeUnplacedCustomLabel'){state.treeUnplacedCustomLabel=String(t.value).slice(0,120);save();return;}
   });
@@ -3243,8 +3608,8 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     if(t.id==='fileInput')return importJSON(t.files[0]);
     if(t.id==='tieMode'){state.tieMode=t.value==='pareto'?'pareto':'permutations';strictPreviewIds=null;render();return;}
     if(t.hasAttribute('data-tie')){const c=state.constraints[Number(t.dataset.tie)];if(c){c.tieWithPrevious=t.checked;strictPreviewIds=null;render();}return;}
-    if(t.hasAttribute('data-violation')){const cand=selectedInput()?.candidates.find(c=>c.id===t.dataset.violation);if(cand)cand.violations[t.dataset.constraint]=Math.min(9999,Math.max(0,Math.floor(Number(t.value)||0)));renderMain();save();return;}
-    if(t.hasAttribute('data-con-name')||t.hasAttribute('data-cand-name')||t.id==='inputTitle'){requestAnimationFrame(()=>{if(document.activeElement!==t)render();});return;}
+    if(t.hasAttribute('data-violation')){const cand=selectedInput()?.candidates.find(c=>c.id===t.dataset.violation);if(cand)cand.violations[t.dataset.constraint]=Math.min(9999,Math.max(0,Math.floor(Number(t.value)||0)));t.value=cand?.violations[t.dataset.constraint]??0;updateWinnersWithoutRerender();return;}
+    if(t.hasAttribute('data-con-name')||t.hasAttribute('data-cand-name')||t.id==='inputTitle'){ if(t.id==='inputTitle')$('#inputTabs').innerHTML=tabsHtml();if(selectedInput())renderOverview(selectedInput(),evaluate(selectedInput()));return;}
   });
   document.addEventListener('dragstart',e=>{
     const probe=e.target.closest('[data-probe-drag]');
@@ -3279,7 +3644,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     document.querySelectorAll('.constraintrow.dragover').forEach(r=>r.classList.remove('dragover'));
     document.querySelectorAll('tr.cand-dragover').forEach(r=>r.classList.remove('cand-dragover'));
   });
-  render();setWorkspaceView('tableau');
+  install99();render();setWorkspaceView('tableau');
 })();
 </script>
 </body>
