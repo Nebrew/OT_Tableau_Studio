@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
-<title>OT Tableau Studio v9.6 — ROA制約ライブラリ</title>
+<title>OT Tableau Studio v9.7 — 制約ライブラリ</title>
 <script>
   // Restore the local UI theme before first paint; projects and exports are unaffected.
   try{
@@ -522,7 +522,18 @@
   html[data-smallcaps="off"] :is(.constrth,.rank-text,.ranking-order .rank-constraint,.strictpreview-order,.graph-notation,.diagnosis-order,.partial-relation .rank-constraint,.rank-constraint,.ot-formatted.ot-constraint){font-variant:normal!important}
   @media print{.ot-format-preview{display:none!important}}
 </style>
-</head>
+<style>
+#libLegacy[hidden]{display:none}
+#libDialog{width:min(94vw,580px);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--paper,#fff);color:var(--ink);padding:22px}
+#libDialog::backdrop{background:#0c203466}
+#libDialog h2{font-size:18px;margin:0 0 16px}
+.libFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.libFields label{display:grid;gap:4px;font-size:13px;min-width:0}
+.libFields label:nth-child(3),.libFields label:nth-child(6),.libFields label:last-child{grid-column:1/-1}
+.libFields textarea,.libFields input{width:100%;min-width:0;font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--paper,#fff);color:inherit}
+#libDialog .actions{justify-content:flex-end;margin-top:14px}
+@media(max-width:480px){.libFields{grid-template-columns:1fr}}
+</style></head>
 <body>
 <div class="shell">
   <header class="topbar">
@@ -530,8 +541,8 @@
       <div class="monogram" aria-hidden="true">OT</div>
       <div>
         <div class="eyebrow">Phonology Research Toolkit</div>
-        <h1>OT Tableau Studio <span id="appVersion" style="font-weight:500;font-size:12px;color:#71899a">v9.6</span></h1>
-        <div class="subline">最適性理論のタブローとROA制約ライブラリを編集・保存</div>
+        <h1>OT Tableau Studio <span id="appVersion" style="font-weight:500;font-size:12px;color:#71899a">v9.7</span></h1>
+        <div class="subline">最適性理論のタブローと制約ライブラリを編集・保存</div>
       </div>
     </div>
     <div class="actions">
@@ -551,7 +562,7 @@
   <nav class="workspace-nav" role="tablist" aria-label="ツール画面の切替">
     <button type="button" class="workspace-tab active" data-workspace-tab="tableau" role="tab" aria-selected="true">▦ タブロー</button>
       <button type="button" class="workspace-tab" data-workspace-tab="ranking" role="tab" aria-selected="false" tabindex="-1">⑂ 制約序列</button>
-      <button type="button" class="workspace-tab" data-workspace-tab="library" role="tab" aria-selected="false" tabindex="-1">▤ 制約ライブラリ <span class="library-tab-count">30</span></button>
+      <button type="button" class="workspace-tab" data-workspace-tab="library" role="tab" aria-selected="false" tabindex="-1">▤ 制約ライブラリ <span class="library-tab-count">0</span></button>
       <button type="button" class="workspace-tab" data-workspace-tab="settings" role="tab" aria-selected="false" tabindex="-1">⚙ 詳細設定</button>
   </nav>
   <div class="workspace" id="tableauWorkspace">
@@ -578,30 +589,30 @@
       </section>
       <div class="overview" id="overview" aria-live="polite"></div>
       <div id="rankingAnalysis" aria-live="polite"></div>
-      <div class="filehint">データはこのブラウザにも自動保存。JSONを書き出せば別のPCへ移行可能。</div>
+      <div class="filehint">データはこのブラウザにも自動保存されます。JSONを書き出せば別のPCへ移行できます。</div>
     </main>
   </div>
   <section id="rankingWorkspace" class="ranking-workspace hidden" aria-label="制約序列の書式付き出力">
     <section class="panel">
       <div class="ranking-head">
-        <div><h2>制約序列の出力</h2><p class="hint">タブローで設定した序列を、テキストと階層図で表示・保存するよ。</p></div>
+        <div><h2>制約序列の出力</h2><p class="hint">タブローで設定した序列を、テキストと階層図で表示・保存します。</p></div>
         <div class="ranking-source"><label class="fieldlabel" for="rankingSource">表示する序列</label><select id="rankingSource"></select></div>
       </div>
       <div class="partial-editor" style="margin-top:18px" id="partialModeHolder">
         <div class="modebar"><span id="rankingSummaryExport" class="mode-current">序列モデル: 線形序列・同位層</span>
           <button type="button" class="btn small" data-go-settings>⚙ 序列モデル・評価方法の設定</button>
           <button class="btn small" id="loadPartialExample" title="現在のデータを置き換え、4制約の分岐例を作成">分岐の例を新規作成</button></div>
-        <p class="partial-note">部分序列では「A ≫ B」「明示的同位」「¬(A ≫ B)」「未確定」を区別する。否定は逆向きの確定矢印ではなく、別の知識として保存する。</p>
+        <p class="partial-note">部分序列では「A ≫ B」「明示的同位」「¬(A ≫ B)」「未確定」を区別します。否定は逆向きの確定矢印ではなく、別の知識として保存します。</p>
         <div id="partialEditor" class="hidden">
           <h3>優越・否定・同位の登録</h3>
           <div class="partial-fields"><label>制約 A<select id="partialFrom" aria-label="制約A"></select></label><label>制約 B<select id="partialTo" aria-label="制約B"></select></label>
           <button class="btn primary small" data-partial-add="edge">A ≫ B を追加</button><button class="btn small" data-partial-add="negative">¬(A ≫ B) を追加</button><button class="btn small" data-partial-add="tie">A・Bを同位に</button></div>
-          <p class="partial-note">未確定なら関係を登録しない。¬(A ≫ B)は逆向きの優越を主張しないが、厳密全順序での評価時にはAがBより先の候補序列を除外する。同位グループは連続ブロックとして扱う。</p>
+          <p class="partial-note">未確定なら関係を登録しません。¬(A ≫ B)は逆向きの優越を主張しないが、厳密全順序での評価時にはAがBより先の候補序列を除外します。同位グループは連続ブロックとして扱います。</p>
           <div class="partial-section"><div class="partial-relations-heading"><h3>登録済みの関係</h3><label class="partial-sort-label" for="partialRelationSort">表示順 <select id="partialRelationSort" aria-label="登録済みの関係の表示順"><option value="registered">登録順</option><option value="az">A → Z</option><option value="za">Z → A</option></select></label></div><div id="partialRelations" class="partial-relation-list"></div><p id="partialStatus" class="partial-note"></p></div>
         </div>
       </div>
       <p id="rankingSourceHelp" class="ranking-guide"></p>
-      <div id="rankingEmpty" class="ranking-empty hidden">全体表示の制約がないよ。「タブロー」タブの「全」ボタンで全体非表示を解除してね。</div>
+      <div id="rankingEmpty" class="ranking-empty hidden">全体表示の制約がありません。「タブロー」タブの「全」ボタンで全体非表示を解除してください。</div>
       <div id="rankingResults" class="ranking-grid hidden">
         <article class="rank-export-card">
           <div class="rank-export-head"><h3>書式付きテキスト</h3><p id="rankingTextLegend" class="hint">「;」は別経路 ／「{ }」は同位 ／「¬」は否定情報</p></div>
@@ -625,7 +636,7 @@
             <button type="button" class="btn small" data-rank-image="text" data-rank-format="png">↓ PNG</button>
             <button type="button" class="btn small" data-rank-image="text" data-rank-format="svg">↓ SVG</button>
           </div>
-          <p class="rank-export-note">通常コピーはプレーンテキスト。書式付きコピーはWord側の貼り付け動作により小型大文字が失われる場合があるため、保持したい場合は「Word用RTF」を試してね。文字サイズは書式付きコピー・HTML・RTFだけに適用し、画像や通常コピーには影響しない。</p>
+          <p class="rank-export-note">通常コピーはプレーンテキストです。書式付きコピーはWord側の貼り付け動作により小型大文字が失われる場合があるため、保持したい場合は「Word用RTF」を試してください。文字サイズは書式付きコピー・HTML・RTFだけに適用し、画像や通常コピーには影響しません。</p>
         </article>
         <article class="rank-export-card">
           <div class="rank-export-head"><h3>階層図（樹形図風）</h3><p class="hint">実線は確定した優越 ／ 線の形状は詳細設定で変更 ／ 図の下に否定情報を注記</p></div>
@@ -639,44 +650,45 @@
             <span id="treeSettingsSummary" class="hint" aria-live="polite">接続線：曲線 ／ 配置：階層優先</span>
             <button type="button" class="btn small" data-go-tree-settings>⚙ 樹形図の表示設定</button>
           </div>
-          <p class="rank-export-note">「別の配置を試す」は現在の優越関係から配置を再計算（部分序列では左右の候補を切り替え）し、表示位置を先頭に戻す。序列データ・評価結果は変更しない。否定情報は下に注記する。</p>
+          <p class="rank-export-note">「別の配置を試す」は現在の優越関係から配置を再計算（部分序列では左右の候補を切り替え）し、表示位置を先頭に戻します。序列データ・評価結果は変更しません。否定情報は下に注記します。</p>
         </article>
       </div>
     </section>
   </section>
-  <section id="libraryWorkspace" class="library-workspace hidden" aria-label="ROA収録文献に基づく制約ライブラリ">
+  <section id="libraryWorkspace" class="library-workspace hidden" aria-label="制約ライブラリ">
     <section class="panel library-panel">
       <div class="library-heading">
-        <div><h2>ROA制約ライブラリ <span id="libraryTotal" class="count">30</span></h2>
-          <p class="hint">Rutgers Optimality Archive収録文献の制約候補。定義は日本語要約で、学術利用前に原文の確認を推奨するよ。</p>
+        <div><h2>制約ライブラリ <span id="libraryTotal" class="count">0</span></h2>
+          <p class="hint">独自の制約と出典を登録できます。ライブラリはこのブラウザに保存されます。別の端末で利用する場合は、ライブラリJSONを保存してください。</p>
         </div>
         <div class="actions">
           <button type="button" class="btn small" id="libImportButton" title="ライブラリ専用のJSONを読み込む">↥ ライブラリJSON読込</button>
           <button type="button" class="btn small primary" id="libExportButton">↧ ライブラリJSON保存</button>
-          <button type="button" class="btn small" id="libResetButton">↺ 初期30件へ戻す</button>
+          <button class="btn small" id="libLegacy" hidden>旧版の保存データを読み込む</button>
+          <button class="btn primary" id="libNew">＋ 制約を登録</button>
           <input type="file" class="hidden" id="libFileInput" accept=".json,application/json">
         </div>
       </div>
       <div class="library-filters">
         <label>検索（名称・別名・定義・原典表記など）<input id="libSearch" class="textinput" type="search" placeholder="例: ANCHOR, Trochaic, 挿入, O-CONTIG"></label>
         <label>分野<select id="libCategory"><option value="">すべての分野</option></select></label>
-        <label>収録文献<select id="libSource"><option value="">すべてのROA文献</option></select></label>
+        <label>出典<select id="libSource"><option value="">すべての出典</option></select></label>
         <span class="library-filter-count" id="libFilteredCount" aria-live="polite"></span>
       </div>
       <div class="library-layout">
         <div id="libResults" class="library-results" aria-label="検索結果"></div>
         <div id="libDetail" class="library-detail" aria-live="polite"></div>
       </div>
-      <p class="library-footer-note">制約採用時の違反数はすべて0で初期化（自動算出なし）。ROA文献は「収録根拠」であって初出の主張ではない。掲載ページはPDF通し番号ではなく印刷ページ。</p>
+      <p class="library-footer-note">採用時の違反数はすべて0です。違反数はタブローで入力してください。ライブラリJSONには個人用メモも含まれます。</p>
     </section>
   </section>
   <section id="settingsWorkspace" class="settings-workspace hidden" aria-label="詳細設定">
     <section class="panel settings-panel">
-      <div class="settings-heading"><div><h2>詳細設定</h2><p class="hint">操作ボタンの表示と制約序列の評価方法をまとめて管理するよ。</p></div><span class="count">v9.6</span></div>
+      <div class="settings-heading"><div><h2>詳細設定</h2><p class="hint">操作ボタンの表示と制約序列の評価方法をまとめて管理します。</p></div><span class="count">v9.7</span></div>
       <div class="settings-grid">
         <section class="settings-card" aria-labelledby="operationsTitle">
           <h3 id="operationsTitle">操作ボタンの表示</h3>
-          <p class="hint">非表示にしても機能・データは削除しない。候補名の入力欄と違反数は常に表示するよ。</p>
+          <p class="hint">非表示にしても機能・データは削除しません。候補名の入力欄と違反数は常に表示します。</p>
           <div class="settings-actions">
             <button type="button" class="btn small" data-ui-preset="all">すべて表示</button>
             <button type="button" class="btn small" data-ui-preset="compact">省スペース</button>
@@ -703,12 +715,12 @@
           <label class="settings-select-row" for="constraintPanelMode">制約序列コーナーの表示
             <select id="constraintPanelMode"><option value="expanded">全体展開</option><option value="scroll">スクロール式（高さを固定）</option></select>
           </label>
-          <p class="settings-explain">「スクロール式」では左側の制約序列コーナーだけにスクロールバーを出し、全体の縦のびを抑える。表示設定はブラウザ内に保存され、研究データ用JSONには含まれないよ。</p>
-          <p class="settings-explain">候補の再表示は、非表示候補の管理欄から常に操作できる。ボタン設定はブラウザ内に保存され、研究データ用JSONには含まれないよ。</p>
+          <p class="settings-explain">「スクロール式」では左側の制約序列コーナーだけにスクロールバーを出し、全体の縦方向の広がりを抑えます。表示設定はブラウザ内に保存され、研究データ用JSONには含まれません。</p>
+          <p class="settings-explain">候補の再表示は、非表示候補の管理欄から常に操作できます。ボタン設定はブラウザ内に保存され、研究データ用JSONには含まれません。</p>
         </section>
         <section class="settings-card" aria-labelledby="typographyTitle">
           <h3 id="typographyTitle">文字書式</h3>
-          <p class="hint">制約名・入力形・出力候補に適用。研究データの元の文字列は変更しない。</p>
+          <p class="hint">制約名・入力形・出力候補に適用。研究データの元の文字列は変更しません。</p>
           <fieldset class="settings-fieldset">
             <legend>表示と書き出し</legend>
             <label><input type="checkbox" id="formatSmallCaps">制約名に小型大文字を適用（<code>!{...}</code> で部分解除）</label>
@@ -716,16 +728,16 @@
             <label><input type="checkbox" id="formatSuperscript">上付き文字 <code>^{...}</code></label>
             <label><input type="checkbox" id="formatSubscript">下付き文字 <code>&lt;...&gt;</code> / <code>_{...}</code></label>
           </fieldset>
-          <p class="settings-explain">入力例：<code>IDENT&lt;IO&gt;(!{σ})^{2}</code>、<code>!{ALIGN&lt;IO&gt;}</code>、<code>^{!{σ}}</code>。<code>!{...}</code> はその範囲だけ小型大文字を解除し、入れ子も扱える。ギリシャ文字の自動除外は制約名で有効。<code>\&lt;</code>、<code>\!</code> のようにバックスラッシュで記号を文字として表示できる。上付き・下付き同士の多重入れ子は非対応（内側の記号を文字として表示）。閉じ括弧が不足する指定は文字列として表示する。</p>
+          <p class="settings-explain">入力例：<code>IDENT&lt;IO&gt;(!{σ})^{2}</code>、<code>!{ALIGN&lt;IO&gt;}</code>、<code>^{!{σ}}</code>。<code>!{...}</code> はその範囲だけ小型大文字を解除し、入れ子も扱えます。ギリシャ文字の自動除外は制約名で有効。<code>\&lt;</code>、<code>\!</code> のようにバックスラッシュで記号を文字として表示できます。上付き・下付き同士の多重入れ子は非対応（内側の記号を文字として表示）。閉じ括弧が不足する指定は文字列として表示します。</p>
           <div id="formatDemo" class="ot-typography-demo" aria-live="polite"></div>
-          <p class="settings-explain">編集欄は常に生の文字列、タブローモード・プレビュー・PNG/SVG/書式付きHTMLは書式を反映する。オン／オフはブラウザ内だけに保存し、JSONには含めない。</p>
+          <p class="settings-explain">編集欄は常に生の文字列、タブローモード・プレビュー・PNG/SVG/書式付きHTMLは書式を反映します。オン／オフはブラウザ内だけに保存し、JSONには含めません。</p>
         </section>
         <section class="settings-card" aria-labelledby="rankingSettingsTitle">
           <h3 id="rankingSettingsTitle">制約序列・評価</h3>
           <label class="settings-select-row" for="rankingModeSettings">序列モデル
             <select id="rankingModeSettings" data-ranking-mode><option value="linear">線形序列・同位層</option><option value="partial">部分序列（優越関係を個別に指定）</option></select>
           </label>
-          <div class="settings-explain" id="rankingModeHelp">線形序列ではリストの上下と同位チェックを使用する。</div>
+          <div class="settings-explain" id="rankingModeHelp">線形序列ではリストの上下と同位チェックを使用します。</div>
           <label class="settings-select-row" for="tieMode">同位制約の評価方法（線形序列のみ）
             <select id="tieMode" aria-label="同位制約の評価方法"><option value="permutations">可能な厳密序列すべて（推奨）</option><option value="pareto">層別Pareto評価</option></select>
           </label>
@@ -738,11 +750,11 @@
             <label class="settings-select-row" for="treeLayoutMode">節点の配置（部分序列）
               <select id="treeLayoutMode" aria-label="部分序列の樹形図における節点の配置"><option value="depth">階層優先（従来の配置）</option><option value="compact">接続優先（コンパクト）</option></select>
             </label>
-            <p class="settings-explain">接続優先では、優越関係を維持したまま、長い接続線の上位節点を可能な範囲で下の階層へ寄せる。<strong>同じ高さは同位を意味しない</strong>。配置は部分序列の基本図にだけ適用し、線の形状はすべての樹形図に適用する。</p>
+            <p class="settings-explain">接続優先では、優越関係を維持したまま、長い接続線の上位節点を可能な範囲で下の階層へ寄せます。<strong>同じ高さは同位を意味しない</strong>。配置は部分序列の基本図にだけ適用し、線の形状はすべての樹形図に適用します。</p>
             <label class="settings-select-row" for="treeUnplacedMode">関係が一切登録されていない制約の位置
               <select id="treeUnplacedMode"><option value="auto">自動配置（従来の配置）</option><option value="top">上側に配置</option><option value="middle">中央に配置</option><option value="bottom">下側に配置</option><option value="separate">独立領域に配置</option></select>
             </label>
-            <p class="settings-explain">優越・否定・同位のいずれにも登録されていない、表示中の単独制約が対象。上・中央・下は制約序列を意味せず、独立領域では接続線を引かない。非表示制約との登録済み関係がある場合も対象外。</p>
+            <p class="settings-explain">優越・否定・同位のいずれにも登録されていない、表示中の単独制約が対象。上・中央・下は制約序列を意味せず、独立領域では接続線を引きません。非表示制約との登録済み関係がある場合も対象外。</p>
             <div class="settings-tree-label" id="treeSeparateLabelOptions">
               <label class="settings-select-row" for="treeUnplacedLabelMode">独立領域の見出し
                 <select id="treeUnplacedLabelMode"><option value="default">標準「位置未確定」</option><option value="none">非表示</option><option value="custom">任意テキスト</option></select>
@@ -750,32 +762,51 @@
               <label class="settings-select-row" for="treeUnplacedCustomLabel" id="treeUnplacedCustomLabelRow">見出しのテキスト
                 <input type="text" id="treeUnplacedCustomLabel" maxlength="120" placeholder="例：序列関係未指定" aria-label="独立領域の見出しテキスト">
               </label>
-              <p class="settings-explain">見出しを非表示にしても制約は残る。任意テキストのみプロジェクトJSONに保存し、表示方法はブラウザの設定として保持する。</p>
+              <p class="settings-explain">見出しを非表示にしても制約は残ります。任意テキストのみプロジェクトJSONに保存し、表示方法はブラウザの設定として保持します。</p>
             </div>
             <div class="settings-actions"><button type="button" class="btn small" data-back-tree>↩ 樹形図プレビューに戻る</button></div>
           </section>
-          <p class="settings-explain">これらは画面プレビューとPNG・SVG出力に反映される表示設定。制約の序列関係と評価結果は変えず、研究用JSONにも含めない。</p>
+          <p class="settings-explain">これらは画面プレビューとPNG・SVG出力に反映される表示設定。制約の序列関係と評価結果は変えず、研究用JSONにも含めません。</p>
           <fieldset class="settings-fieldset"><legend>タブロー画像の書き出し</legend>
             <label><input type="checkbox" id="showAmbiguousFatalNote">敗退原因が複数ある場合の注記（ⓘ）を表示</label>
           </fieldset>
-          <p class="settings-explain">オフにすると、PNG・SVGの左下に表示される「ⓘ：最初の敗退原因が複数あり、*! は未確定」という注記と、候補名横の対応するⓘマークを隠す。評価結果と†の注記は変わらない。設定はブラウザ内だけに保存する。</p>
-          <p class="settings-explain"><strong>部分序列</strong>では、肯定的な優越 A ≫ B・同位・否定 ¬(A ≫ B)・未確定の関係を「制約序列」タブで管理する。線形序列用のPareto設定は適用しない。</p>
+          <p class="settings-explain">オフにすると、PNG・SVGの左下に表示される「ⓘ：最初の敗退原因が複数あり、*! は未確定」という注記と、候補名横の対応するⓘマークを隠します。評価結果と†の注記は変わりません。設定はブラウザ内だけに保存します。</p>
+          <p class="settings-explain"><strong>部分序列</strong>では、肯定的な優越 A ≫ B・同位・否定 ¬(A ≫ B)・未確定の関係を「制約序列」タブで管理します。線形序列用のPareto設定は適用しません。</p>
           <button type="button" class="btn" data-go-ranking>制約序列タブで関係を編集 ↗</button>
-          <div class="settings-rule"><strong>保存先の区別</strong><p>序列モデル・同位評価方法は研究データに属し、JSONに保存する。ボタンの見た目・配置だけはこのブラウザの表示設定として保持する。</p></div>
+          <div class="settings-rule"><strong>保存先の区別</strong><p>序列モデル・同位評価方法は研究データに属し、JSONに保存します。ボタンの見た目・配置だけはこのブラウザの表示設定として保持します。</p></div>
         </section>
       </div>
     </section>
   </section>
-  <footer>OT Tableau Studio <span id="footerVersion">v9.6</span> · 本体・ライブラリはオフライン動作 · 文献リンクを開く際のみ外部サイトへ移動<br>© 2026 Daisuke SAKUMOTO · <span style="overflow-wrap:anywhere">問い合わせ窓口：sakumoto.daisuke.p60[at]kyoto-u.jp</span>
+  <dialog id="libDialog" aria-labelledby="libCaption">
+    <form id="libForm">
+      <h2 id="libCaption"></h2>
+      <div class="libFields">
+        <label>制約名（必須）<input class="textinput" name="display_name" maxlength="150" required autofocus></label>
+        <label>分野<input class="textinput" name="category" maxlength="2000" ></label>
+        <label>定義・説明<textarea rows="3" maxlength="2000" name="definition_jp"></textarea></label>
+        <label>著者<input class="textinput" name="authors" maxlength="2000" ></label>
+        <label>出版年<input class="textinput" name="year_reference" maxlength="2000" ></label>
+        <label>文献名・出典<input class="textinput" name="title" maxlength="2000" ></label>
+        <label>掲載ページ<input class="textinput" name="print_pages" maxlength="2000" ></label>
+        <label>例番号<input class="textinput" name="source_number" maxlength="2000" ></label>
+        <label>原典表記<input class="textinput" name="source_notation" maxlength="2000" ></label>
+        <label>個人用メモ<textarea rows="3" maxlength="2000" name="user_note"></textarea></label>
+      </div>
+      <p class="hint">タブローに採用済みの制約は変更されません。</p>
+      <div class="actions"><button type="button" id="libCancel" class="btn">キャンセル</button><button class="btn primary" type="submit">保存</button></div>
+    </form>
+  </dialog>
+  <footer>OT Tableau Studio <span id="footerVersion">v9.7</span> · 本体・ライブラリはオフライン動作 · 文献リンクを開く際のみ外部サイトへ移動<br>© 2026 Daisuke SAKUMOTO · <span style="overflow-wrap:anywhere">問い合わせ窓口：sakumoto.daisuke.p60[at]kyoto-u.jp</span>
 <details style="margin:6px auto;max-width:760px;text-align:left"><summary style="cursor:pointer;text-align:right">ライセンス全文 / Research Tool Sharing License 1.0</summary>
-<p>ROAの文献および第三者の著作物は本ライセンスの対象外です。各制約の出典は制約ライブラリを参照してください。</p>
+<p>利用者の登録データおよび第三者の著作物は本ライセンスの対象外です。</p>
 <pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 system-ui;color:inherit"># Research Tool Sharing License 1.0 (RTSL-1.0)
 
-OT Tableau Studio v9.6 · © 2026 Daisuke SAKUMOTO
+OT Tableau Studio v9.7 · © 2026 Daisuke SAKUMOTO
 
-Daisuke SAKUMOTO releases the original code and interface assets of OT Tableau Studio v9.6 under the terms below. Earlier releases are outside this notice. Third-party components retain their own licenses.
+Daisuke SAKUMOTO releases the original code and interface assets of OT Tableau Studio v9.7 under the terms below. Earlier releases are outside this notice. Third-party components retain their own licenses.
 
-本条件の適用対象は OT Tableau Studio v9.6 の独自コードと画面構成用の素材です。旧版は対象外です。第三者の構成要素には各ライセンスが適用されます。
+本条件の適用対象は OT Tableau Studio v9.7 の独自コードと画面構成用の素材です。旧版は対象外です。第三者の構成要素には各ライセンスが適用されます。
 
 Contact / 問い合わせ窓口：`sakumoto.daisuke.p60[at]kyoto-u.jp`
 
@@ -840,11 +871,11 @@ To the extent permitted by applicable law, the Software is provided as is, witho
 <script>
 (()=>{'use strict';
   // Library seed is bundled to keep the app fully offline.
-  const ROA_LIBRARY_SEED={"schema":"ot-roa-candidate-library-v0.1","created":"2026-10-22","target":"OT Tableau Studio v9","scope":"ROA所収文献に限る。候補・参照情報であり、v8.1に直接インポート可能なJSONではない。","sources":[{"id":"ROA-537","authors":"Prince, Alan & Paul Smolensky","title":"Optimality Theory: Constraint Interaction in Generative Grammar","year_reference":"1993 (ROA version: August 2002)","roa":"537","roa_url":"https://roa.rutgers.edu/article/view/547.html","pdf_url":"https://roa.rutgers.edu/files/537-0802/537-0802-PRINCE-0-0.PDF","notes":"印刷ページ（PDFページ番号とは異なる）。2002年ROA版を基準とする。"},{"id":"ROA-60","authors":"McCarthy, John J. & Alan Prince","title":"Faithfulness and Reduplicative Identity","year_reference":"1995","roa":"60","roa_url":"https://roa.rutgers.edu/article/view/61.html","pdf_url":"https://roa.rutgers.edu/files/60-0000/60-0000-MCCARTHY-0-0.PDF","notes":"Appendix A, pp.122–124を基準。一般定義をIO/BRに特殊化した候補を含む。"},{"id":"ROA-7","authors":"McCarthy, John J. & Alan Prince","title":"Generalized Alignment","year_reference":"1993","roa":"7","roa_url":"https://roa.rutgers.edu/article/view/8.html","pdf_url":"https://roa.rutgers.edu/files/7-0000/roa-7-mccarthy-2.pdf","notes":"本文に記載されたパラメータの組合せを制約単位とする。"}],"constraints":[{"id":"roa537-01","display_name":"ONS","source_notation":"ONS","aliases":["ONSET"],"category":"有標性・音節","definition_jp":"すべての音節にオンセットを要求する。","source_id":"ROA-537","print_pages":"93","source_number":"(114)","adapted_label":false,"notes":"","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-02","display_name":"−COD","source_notation":"−COD","aliases":["NOCODA","*CODA","*COD"],"category":"有標性・音節","definition_jp":"音節末子音（coda）を許さない。","source_id":"ROA-537","print_pages":"93","source_number":"(115)","adapted_label":false,"notes":"原典の印刷表記は −COD。PDFテキスト抽出では「!COD」に化ける場合がある。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-03","display_name":"PARSE","source_notation":"PARSE","aliases":[],"category":"忠実性・旧式","definition_jp":"基底の分節音を音節構造に解析することを要求し、解析されない要素を違反とする。","source_id":"ROA-537","print_pages":"94","source_number":"(116)","adapted_label":false,"notes":"MAX-IOと同一の形式的定義ではない。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-04","display_name":"FILL-ONS","source_notation":"FILL (onset)","aliases":[],"category":"忠実性・旧式","definition_jp":"オンセット位置に基底要素が充填されることを要求する（空のオンセット位置を回避）。","source_id":"ROA-537","print_pages":"94, 100–102","source_number":"(117); §6.2","adapted_label":true,"notes":"原典のFILLのonsetに特化した下位制約として表示名を整形。DEP-IOとは同一視しない。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-05","display_name":"FILL-NUC","source_notation":"FILL (nucleus)","aliases":[],"category":"忠実性・旧式","definition_jp":"音節核位置が基底要素で充填されることを要求する（空の核位置を回避）。","source_id":"ROA-537","print_pages":"94, 102–104","source_number":"(117); §6.2","adapted_label":true,"notes":"原典のFILLのnucleusに特化した下位制約として表示名を整形。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-06","display_name":"*COMPLEX","source_notation":"*COMPLEX","aliases":[],"category":"有標性・音節","definition_jp":"単一の音節位置に複数のCまたはVを結びつけることを禁止する。","source_id":"ROA-537","print_pages":"96","source_number":"(120)","adapted_label":false,"notes":"原典の位置ノードに関する定義。単純な「全子音連続禁止」より厳密。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-07","display_name":"FTBIN","source_notation":"FTBIN","aliases":["FOOT-BINARITY"],"category":"有標性・韻律","definition_jp":"韻脚を音節数またはモーラ数の観点から二分的にする。","source_id":"ROA-537","print_pages":"64–65","source_number":"(77)","adapted_label":false,"notes":"","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-08","display_name":"RHTYPE=T","source_notation":"RHTYPE=T","aliases":["FOOT-FORM(TROCHAIC)"],"category":"有標性・韻律","definition_jp":"韻脚内部に強弱型（trochaic）を要求する。","source_id":"ROA-537","print_pages":"64–65","source_number":"(77)","adapted_label":false,"notes":"「FOOT-FORM(TROCHAIC)」という別名で単純に原典帰属せず、原典の制約表記RHTYPE=Tを優先。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-09","display_name":"NONFINALITY","source_notation":"NONFINALITY","aliases":[],"category":"有標性・韻律","definition_jp":"韻律語の主要部（主要韻脚・主要音節）が語末になることを避ける。","source_id":"ROA-537","print_pages":"56–57","source_number":"(66)","adapted_label":false,"notes":"本文で(45),(53),(66)と定義が発展。v9では(66)を採録対象に明記。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-10","display_name":"WSP","source_notation":"Weight-to-Stress Principle (WSP)","aliases":[],"category":"有標性・韻律","definition_jp":"重音節が韻脚・韻律グリッドで際立った位置に来ることを要求する。","source_id":"ROA-537","print_pages":"56–57","source_number":"(67)","adapted_label":false,"notes":"文献はPrince (1990) にも言及。ROA-537は収録根拠であり初出とは限らない。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-11","display_name":"PARSE-F","source_notation":"PARSE-F","aliases":[],"category":"有標性・韻律","definition_jp":"音節が韻脚構造に取り込まれることを求める。","source_id":"ROA-537","print_pages":"65–66","source_number":"(80) ほか","adapted_label":false,"notes":"初期OTの分節音PARSEとは異なる対象。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-12","display_name":"EDGEMOST","source_notation":"EDGEMOST(n; E; D)","aliases":[],"category":"整列・韻律","definition_jp":"指定された構成素nが指定領域Dの左端／右端Eに近いことを要求する。","source_id":"ROA-537","print_pages":"35–36","source_number":"(31)","adapted_label":true,"notes":"一般スキーマ。使用時にはn,E,Dの値を特定する必要あり。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa537-13","display_name":"FREE-V","source_notation":"FREE-V","aliases":[],"category":"有標性・形態音韻","definition_jp":"語幹末母音を音節構造に解析しないことを好む。","source_id":"ROA-537","print_pages":"111–112, 123","source_number":"§7.1; (171) ほか","adapted_label":false,"notes":"Lardilの語末母音脱落の分析に用いる。普遍的な語末母音削除と誤解しない。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-14","display_name":"MAX-IO","source_notation":"MAX (S1, S2)","aliases":[],"category":"忠実性・対応","definition_jp":"入力の各要素が出力側にも対応要素を持つことを求める。","source_id":"ROA-60","print_pages":"122","source_number":"(A.1)","adapted_label":true,"notes":"原典のMAX一般定義をInput–Output対応に特殊化した表示。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-15","display_name":"MAX-BR","source_notation":"MAX (S1, S2)","aliases":[],"category":"忠実性・対応","definition_jp":"基体の各要素が重複部にも対応要素を持つことを求める。","source_id":"ROA-60","print_pages":"122","source_number":"(A.1)","adapted_label":true,"notes":"Base–Reduplicant対応。MAX-IOとは別制約。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-16","display_name":"DEP-IO","source_notation":"DEP (S1, S2)","aliases":[],"category":"忠実性・対応","definition_jp":"出力の各要素が入力側に対応要素を持つことを求め、挿入を回避する。","source_id":"ROA-60","print_pages":"122","source_number":"(A.2)","adapted_label":true,"notes":"原典のDEP一般定義をIOに特殊化した表示。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-17","display_name":"DEP-BR","source_notation":"DEP (S1, S2)","aliases":[],"category":"忠実性・対応","definition_jp":"重複部の各要素が基体に対応要素を持つことを求める。","source_id":"ROA-60","print_pages":"122","source_number":"(A.2)","adapted_label":true,"notes":"Base–Reduplicant対応としての特殊化。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-18","display_name":"IDENT-IO(F)","source_notation":"IDENT(F)","aliases":["IDENT-IO(PLACE)"],"category":"忠実性・対応","definition_jp":"入力と出力で対応する分節音の素性Fの値が一致することを要求する。","source_id":"ROA-60","print_pages":"122","source_number":"(A.3)","adapted_label":true,"notes":"FはPlace/Voice等のパラメータ。原典では一般のIDENT(F)。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-19","display_name":"IDENT-BR(F)","source_notation":"IDENT(F)","aliases":[],"category":"忠実性・対応","definition_jp":"基体と重複部で対応する分節音の素性Fの値が一致することを要求する。","source_id":"ROA-60","print_pages":"122","source_number":"(A.3)","adapted_label":true,"notes":"Fは任意の素性パラメータ。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-20","display_name":"I-CONTIG-IO","source_notation":"I-CONTIG","aliases":[],"category":"忠実性・連続性","definition_jp":"入力の対応対象となった要素が一つの連続区間をなすことを要求する（内部削除の回避）。","source_id":"ROA-60","print_pages":"123","source_number":"(A.4a)","adapted_label":true,"notes":"I-CONTIGをIOに適用した表示。I-CONTIGとO-CONTIGの向きに注意。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-21","display_name":"O-CONTIG-IO","source_notation":"O-CONTIG","aliases":["O-CONTIGUITY"],"category":"忠実性・連続性","definition_jp":"出力の対応対象となった要素が一つの連続区間をなすことを要求する（内部挿入の回避）。","source_id":"ROA-60","print_pages":"123","source_number":"(A.4b)","adapted_label":true,"notes":"O-CONTIGをIOに適用した表示。以前の議論のO-CONTIGUITYに対応。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-22","display_name":"RIGHT-ANCHOR-IO","source_notation":"RIGHT-ANCHOR(S1, S2)","aliases":["ANCHOR-IO(R)"],"category":"忠実性・端点","definition_jp":"入力右端要素が出力右端要素に対応することを求める。","source_id":"ROA-60","print_pages":"123","source_number":"(A.5)","adapted_label":true,"notes":"原典のANCHOR一般スキーマをIOに特殊化。表記ANCHOR-IO(R)と同義の採用は注記つき。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-23","display_name":"LEFT-ANCHOR-IO","source_notation":"LEFT-ANCHOR(S1, S2)","aliases":["ANCHOR-IO(L)"],"category":"忠実性・端点","definition_jp":"入力左端要素が出力左端要素に対応することを求める。","source_id":"ROA-60","print_pages":"123","source_number":"(A.5)","adapted_label":true,"notes":"原典の一般スキーマをIOに特殊化。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-24","display_name":"LINEARITY-IO","source_notation":"LINEARITY","aliases":[],"category":"忠実性・線形性","definition_jp":"入力と出力の対応要素間で線形順序が維持されることを求める（転位の回避）。","source_id":"ROA-60","print_pages":"123","source_number":"(A.6)","adapted_label":true,"notes":"原典の一般スキーマをIOに特殊化。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-25","display_name":"UNIFORMITY-IO","source_notation":"UNIFORMITY","aliases":[],"category":"忠実性・対応","definition_jp":"複数の入力要素が一つの出力要素に対応する融合を回避する。","source_id":"ROA-60","print_pages":"123","source_number":"(A.7)","adapted_label":true,"notes":"原典の一般スキーマをIOに特殊化。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa60-26","display_name":"INTEGRITY-IO","source_notation":"INTEGRITY","aliases":[],"category":"忠実性・対応","definition_jp":"一つの入力要素が複数の出力要素に対応する分裂・複製を回避する。","source_id":"ROA-60","print_pages":"124","source_number":"(A.8)","adapted_label":true,"notes":"原典の一般スキーマをIOに特殊化。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa7-27","display_name":"ALIGN(Ft,L,PrWd,L)","source_notation":"Align(Ft, L, PrWd, L)","aliases":[],"category":"整列・韻律","definition_jp":"各韻脚の左端を韻律語の左端へ近づける。","source_id":"ROA-7","print_pages":"17","source_number":"(32a) ほか","adapted_label":false,"notes":"Ft側とPrWd側の項の順序に注意。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa7-28","display_name":"ALIGN(Ft,R,PrWd,R)","source_notation":"Align(Ft, R, PrWd, R)","aliases":[],"category":"整列・韻律","definition_jp":"各韻脚の右端を韻律語の右端へ近づける。","source_id":"ROA-7","print_pages":"17","source_number":"(32b) ほか","adapted_label":false,"notes":"左→右配列の解釈に注意。","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa7-29","display_name":"ALIGN(Stem,L,PrWd,L)","source_notation":"Align(Stem, L, PrWd, L)","aliases":["ALIGN-LEFT"],"category":"整列・形態韻律","definition_jp":"語幹左端が韻律語左端と一致することを求める。","source_id":"ROA-7","print_pages":"36, 56","source_number":"(68); (109a)","adapted_label":false,"notes":"","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false},{"id":"roa7-30","display_name":"ALIGN(Stem,R,σ,R)","source_notation":"Align(Stem, R, σ, R)","aliases":["ALIGN-RIGHT"],"category":"整列・形態韻律","definition_jp":"語幹右端がいずれかの音節の右端と一致することを求める。","source_id":"ROA-7","print_pages":"36, 56","source_number":"(69); (109b)","adapted_label":false,"notes":"","status":"候補: ROA本文の所在を確認／日本語解説は要レビュー","priority":2,"automatic_violations":false}],"notes":["本文とAppendixにおける所在をROA-PDFで確認。引用用に原典定義の逐語転載は避け、日本語の短い要約を作成した。","掲載ページは本文に印刷されたページ番号（PDFリーダーのページ番号ではない）。","source_notation と display_name は別。-IO / -BR のついた表示名の一部は原典の一般スキーマを具現化したもの。","ROA-537の1993年の原稿と2002年ROA版はページ組が異なる。","v9には自動違反数計算を含めない。専門的な検証・追加前に原文の定義および文脈を再読する。","このリストは初出考証ではない。採録根拠となるROA文献を列挙したもの。"]};
-  const APP_VERSION='v9.6';
-  const STORE_KEY='ot-tableau-studio-v9-6', LEGACY_STORE_KEYS=['ot-tableau-studio-v9-5-4','ot-tableau-studio-v9-5-3','ot-tableau-studio-v9-5-2','ot-tableau-studio-v9-5-1','ot-tableau-studio-v9-5','ot-tableau-studio-v9-4-1','ot-tableau-studio-v9-4','ot-tableau-studio-v9-3-2','ot-tableau-studio-v9-3-1','ot-tableau-studio-v9-3','ot-tableau-studio-v9-2-2','ot-tableau-studio-v9-2-1','ot-tableau-studio-v9-2','ot-tableau-studio-v9','ot-tableau-studio-v8-1','ot-tableau-studio-v8','ot-tableau-studio-v7-1','ot-tableau-studio-v7','ot-tableau-studio-v6','ot-tableau-studio-v1'];
+  const emptyLibrary=()=>validateLibrary({schema:'ot-roa-candidate-library-v0.1',sources:[],constraints:[]});
+  const APP_VERSION='v9.7';
+  const STORE_KEY='ot-tableau-studio-v9-7', LEGACY_STORE_KEYS=['ot-tableau-studio-v9-6','ot-tableau-studio-v9-5-4','ot-tableau-studio-v9-5-3','ot-tableau-studio-v9-5-2','ot-tableau-studio-v9-5-1','ot-tableau-studio-v9-5','ot-tableau-studio-v9-4-1','ot-tableau-studio-v9-4','ot-tableau-studio-v9-3-2','ot-tableau-studio-v9-3-1','ot-tableau-studio-v9-3','ot-tableau-studio-v9-2-2','ot-tableau-studio-v9-2-1','ot-tableau-studio-v9-2','ot-tableau-studio-v9','ot-tableau-studio-v8-1','ot-tableau-studio-v8','ot-tableau-studio-v7-1','ot-tableau-studio-v7','ot-tableau-studio-v6','ot-tableau-studio-v1'];
   const MAX_INPUTS=100,MAX_CONSTRAINTS=100,MAX_CANDIDATES=500,MAX_JSON_BYTES=2_000_000;
-  const LIBRARY_STORE_KEY='ot-tableau-studio-v9-roa-library', MAX_LIBRARY_ITEMS=500;
+  const LIBRARY_STORE_KEY='ot-tableau-studio-user-library-v1', OLD_LIBRARY_KEY='ot-tableau-studio-v9-roa-library', MAX_LIBRARY_ITEMS=500;
   const $=s=>document.querySelector(s);
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uid=prefix=>prefix+'_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
@@ -874,7 +905,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
   }
   function loadUiPreferences(){try{return normalizeUiPreferences(JSON.parse(localStorage.getItem(UI_PREF_KEY)||'null'));}catch(e){return defaultUiPreferences();}}
   let uiPrefs=loadUiPreferences();
-  function saveUiPreferences(){try{localStorage.setItem(UI_PREF_KEY,JSON.stringify(uiPrefs));}catch(e){console.warn('表示設定を保存できなかったよ',e);}}
+  function saveUiPreferences(){try{localStorage.setItem(UI_PREF_KEY,JSON.stringify(uiPrefs));}catch(e){console.warn('表示設定を保存できませんでした',e);}}
 
   // Safe formatting grammar: !{...}, ^{...}, _{...}, <...>.
   // !{...} may nest and may contain superscripts/subscripts. In a script,
@@ -1038,7 +1069,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     document.title=`OT Tableau Studio ${APP_VERSION} — 最適性理論タブロー作成ツール`;
     $('#rankingSummarySidebar').textContent=rankingSummary();
     $('#rankingSummaryExport').textContent='序列モデル: '+rankingSummary();
-    $('#rankingModeHelp').textContent=state.rankingMode==='partial'?'部分序列：登録した優越・否定・同位の関係に適合する厳密序列で評価。制約の表示順は序列を意味しない。':'線形序列：制約リストの上下順と「直上と同位」を評価に使用。';
+    $('#rankingModeHelp').textContent=state.rankingMode==='partial'?'部分序列：登録した優越・否定・同位の関係に適合する厳密序列で評価。制約の表示順は序列を意味しません。':'線形序列：制約リストの上下順と「直上と同位」を評価に使用。';
     document.querySelectorAll('[data-ui-button-group]').forEach(box=>{const group=box.dataset.uiButtonGroup;box.checked=!!uiPrefs[group+'Buttons'][box.dataset.uiButtonName];});
     $('#candidateActionPlacement').value=uiPrefs.candidateActionPlacement;
     $('#constraintPanelMode').value=uiPrefs.constraintPanelMode;
@@ -1071,18 +1102,18 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     return result;
   }
   function validateLibrary(raw){
-    if(!raw||raw.schema!=='ot-roa-candidate-library-v0.1'||!Array.isArray(raw.sources)||!Array.isArray(raw.constraints))throw Error('ライブラリ専用JSONのschema・sources・constraintsを確認してね。');
-    if(raw.constraints.length>MAX_LIBRARY_ITEMS||raw.sources.length>100)throw Error('ライブラリの件数が上限を超えているよ。');
+    if(!raw||raw.schema!=='ot-roa-candidate-library-v0.1'||!Array.isArray(raw.sources)||!Array.isArray(raw.constraints))throw Error('ライブラリ専用JSONのschema・sources・constraintsを確認してください。');
+    if(raw.constraints.length>MAX_LIBRARY_ITEMS||raw.sources.length>MAX_LIBRARY_ITEMS)throw Error('ライブラリの件数が上限を超えています。');
     const seenSource=new Set();
     const sources=raw.sources.map(s=>{
-      if(!s||!s.id||seenSource.has(String(s.id)))throw Error('文献IDが重複または不正だよ。');
+      if(!s||!s.id||seenSource.has(String(s.id)))throw Error('文献IDが重複または不正です。');
       const item={};for(const field of ['id','authors','title','year_reference','roa','roa_url','pdf_url','notes'])item[field]=String(s[field]??'').slice(0,2000);
       for(const field of ['roa_url','pdf_url'])if(item[field]&&!/^https:\/\/roa\.rutgers\.edu\//.test(item[field]))item[field]='';
       seenSource.add(item.id);return item;
     });
     const seenEntries=new Set();
     const constraints=raw.constraints.map(c=>{
-      if(!c||!c.id||!c.display_name||!seenSource.has(String(c.source_id))||seenEntries.has(String(c.id)))throw Error('項目ID・表示名・参照文献に不正または重複があるよ。');
+      if(!c||!c.id||!c.display_name||!seenSource.has(String(c.source_id))||seenEntries.has(String(c.id)))throw Error('項目ID・表示名・参照文献に不正または重複があります。');
       const item={};
       for(const field of ['id','display_name','source_notation','category','definition_jp','source_id','print_pages','source_number','notes','status','user_note'])item[field]=String(c[field]??'').slice(0,2000);
       item.aliases=Array.isArray(c.aliases)?c.aliases.slice(0,30).map(x=>String(x).slice(0,150)):[];
@@ -1092,8 +1123,21 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     });
     return {schema:'ot-roa-candidate-library-v0.1',created:String(raw.created??'').slice(0,100),target:'OT Tableau Studio v9',scope:String(raw.scope??'').slice(0,1000),sources,constraints,notes:Array.isArray(raw.notes)?raw.notes.map(x=>String(x).slice(0,2000)):[]};
   }
-  function loadLibrary(){try{const saved=localStorage.getItem(LIBRARY_STORE_KEY);return validateLibrary(saved?JSON.parse(saved):ROA_LIBRARY_SEED);}catch(err){console.warn('ライブラリを初期30件に戻したよ',err);return validateLibrary(ROA_LIBRARY_SEED);}}
-  function saveLibrary(){try{localStorage.setItem(LIBRARY_STORE_KEY,JSON.stringify(libraryData));}catch(err){console.warn('ライブラリのブラウザ保存に失敗',err);}}
+  function loadLibrary(){
+    try{const saved=localStorage.getItem(LIBRARY_STORE_KEY);return saved?validateLibrary(JSON.parse(saved)):emptyLibrary();}
+    catch(err){console.warn('ライブラリを復元できませんでした。',err);return emptyLibrary();}
+  }
+  function commitLibrary(next,id,message){
+    let data;
+    try{
+      data=validateLibrary(next);
+      if(new Blob([JSON.stringify(data,null,2)+'\n']).size>MAX_JSON_BYTES)throw Error('ライブラリの上限は2 MBです。');
+      localStorage.setItem(LIBRARY_STORE_KEY,JSON.stringify(data));
+    }catch(err){alert('保存できませんでした。変更前のデータを保持します。\n'+err.message);return false;}
+    libraryData=data;librarySelectedId=id;
+    for(const k of ['libSearch','libCategory','libSource'])$('#'+k).value='';
+    renderLibrary();notify(message);return true;
+  }
   function libraryEntry(id){return libraryData.constraints.find(c=>c.id===id);}
   function librarySource(id){return libraryData.sources.find(s=>s.id===id);}
   function snapshotForLibrary(entry){
@@ -1217,11 +1261,11 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     }
     if(!order)order=evaluationTiers(input).flat().map(c=>c.id);
     strictPreviewIds=null;tableauProbeOn=true;probeInputId=input.id;probeOrderIds=order;
-    renderMain();notify('仮序列のドラッグ検証を開始。元の制約序列・JSONは変更しないよ。');
+    renderMain();notify('ドラッグによる仮序列の検証を開始しました。元の制約序列とJSONは変更しません。');
   }
   function probeStop(){
     tableauProbeOn=false;probeOrderIds=null;probeInputId=null;probeDragId=null;
-    renderMain();notify('一時検証を終了し、元の序列での評価に戻したよ。');
+    renderMain();notify('一時検証を終了し、元の序列での評価に戻しました。');
   }
   function chooseStrictPreview(ids){
     tableauProbeOn=false;probeOrderIds=null;probeInputId=null;probeDragId=null;
@@ -1415,8 +1459,8 @@ To the extent permitted by applicable law, the Software is provided as is, witho
   }
   function modeHint(){
     return state.tieMode==='permutations'
-     ? '同位制約のすべての厳密序列を考える。☞ は少なくとも１つの序列で勝つ候補。*! は、すべての序列で同じ制約が敗退を決める場合に表示する。「この序列で表示」を選べば個別の厳密序列による判定に切り替わる。'
-     : '同位制約をPareto支配で評価する。*! は単独の制約で敗退が決まる場合に表示し、同位層での敗退には付けない。';
+     ? '同位制約のすべての厳密序列を考える。☞ は少なくとも１つの序列で勝つ候補。*! は、すべての序列で同じ制約が敗退を決める場合に表示します。「この序列で表示」を選べば個別の厳密序列による判定に切り替わります。'
+     : '同位制約をPareto支配で評価します。*! は単独の制約で敗退が決まる場合に表示し、同位層での敗退には付けない。';
   }
   function renderConstraints(){
     const visible=visibleConstraints();
@@ -1435,14 +1479,14 @@ To the extent permitted by applicable law, the Software is provided as is, witho
           ${state.rankingMode==='partial'?'<span>優越関係は別タブで指定</span>':i?`<label class="tiecheck"><input type="checkbox" data-tie="${i}" ${c.tieWithPrevious?'checked':''}> 直上と同位</label>`:'<span>最上位の制約</span>'}
           </div>
           <input class="textinput" aria-label="第${i+1}制約の名称" type="text" maxlength="150" value="${esc(c.name)}" data-con-name="${i}">${formatPreview(c.name,true)}
-          <div class="provenance-info">${c.libraryRef?`<button type="button" class="provenance-chip" data-open-provenance="${esc(c.libraryRef.entry_id)}" title="採用元の制約ライブラリを表示">${esc(c.libraryRef.source_id)} · 出典あり</button>${c.name!==c.libraryRef.display_name?'<span class="modified-chip" title="名称が採用時の表示名と異なるため対応の確認が必要">名称変更あり ⚠</span>':''}<details><summary>保存済みの出典情報</summary>${esc(c.libraryRef.authors||'')} (${esc(c.libraryRef.year_reference||'')}) — ${esc(c.libraryRef.title||'')}<div>原典: ${esc(c.libraryRef.source_notation||'')} ／ 印刷p.${esc(c.libraryRef.print_pages||'')} ${esc(c.libraryRef.source_number||'')}</div>${c.libraryRef.roa_url?`<a href="${esc(c.libraryRef.roa_url)}" target="_blank" rel="noopener noreferrer">ROA記事 ↗</a>`:''} <button type="button" class="btn small" data-detach-provenance="${i}" title="文献への紐づけのみ解除。制約名・違反数は保持">紐づけ解除</button></details>`:'<span class="custom-chip">ユーザー定義</span>'}</div>
+          <div class="provenance-info">${c.libraryRef?`<button type="button" class="provenance-chip" data-open-provenance="${esc(c.libraryRef.entry_id)}" title="採用元の制約ライブラリを表示">制約ライブラリ</button>${c.name!==c.libraryRef.display_name?'<span class="modified-chip" title="名称が採用時の表示名と異なるため対応の確認が必要">名称変更あり ⚠</span>':''}<details><summary>保存済みの出典情報</summary>${esc(sourceLabel(c.libraryRef))}<div>${esc([c.libraryRef.source_notation,c.libraryRef.print_pages,c.libraryRef.source_number].filter(Boolean).join(" ／ "))}</div>${c.libraryRef.roa_url?`<a href="${esc(c.libraryRef.roa_url)}" target="_blank" rel="noopener noreferrer">ROA記事 ↗</a>`:''} <button type="button" class="btn small" data-detach-provenance="${i}" title="文献への紐づけのみ解除。制約名・違反数は保持">紐づけ解除</button></details>`:'<span class="custom-chip">ユーザー定義</span>'}</div>
         </div>
         ${Object.entries(uiPrefs.constraintButtons).some(([k,v])=>k!=='drag'&&v)?`<div class="rowbuttons">${constraintButton('move')?`<button class="iconbtn" data-move="up" data-index="${i}" aria-label="上へ移動" title="上へ移動" ${i===0?'disabled':''}>↑</button><button class="iconbtn" data-move="down" data-index="${i}" aria-label="下へ移動" title="下へ移動" ${i===state.constraints.length-1?'disabled':''}>↓</button>`:''}${constraintButton('mask')?`<button class="iconbtn visibility ${tableauSetting(current,c.id)!=='show'?'is-masked':''}" data-toggle-tableau-constraint="${i}" aria-label="制約「${esc(c.name)}」の列表示切替" title="この入力の列のみ非表示（評価は継続）" ${c.hidden?'disabled':''}>${eyeIcon(tableauSetting(current,c.id)!=='show')}</button>`:''}${constraintButton('global')?`<button class="iconbtn globalhide" data-toggle-constraint="${i}" aria-label="制約「${esc(c.name)}」の全体表示切替" title="全体非表示：評価と樹形図からも外れる">全</button>`:''}${constraintButton('delete')?`<button class="iconbtn delete" data-remove-constraint="${i}" aria-label="制約を削除" title="制約を削除（データも消去）">×</button>`:''}</div>`:''}
-      </div>`).join(''):'<div class="empty" style="padding:22px 10px">制約がまだないよ。<br>上のボタンから追加してね。</div>';
+      </div>`).join(''):'<div class="empty" style="padding:22px 10px">制約が登録されていません。<br>上のボタンから追加してください。</div>';
     const globallyHidden=state.constraints.filter(c=>c.hidden);
-    $('#globalVisibilityMigration').innerHTML=globallyHidden.length?`<div class="global-convert"><p>全体非表示の制約が${globallyHidden.length}件あるよ。旧v7の目ボタンで隠した場合は、下の操作でこの入力の列だけ非表示に移し、樹形図へ戻せる。</p><button class="btn small" data-convert-global-to-mask ${current?'':'disabled'}>全体非表示 → この入力だけ列非表示</button></div>`:'';
+    $('#globalVisibilityMigration').innerHTML=globallyHidden.length?`<div class="global-convert"><p>全体非表示の制約が${globallyHidden.length}件あります。旧v7の目ボタンで隠した場合は、下の操作でこの入力の列だけ非表示に移し、樹形図へ戻せます。</p><button class="btn small" data-convert-global-to-mask ${current?'':'disabled'}>全体非表示 → この入力だけ列非表示</button></div>`:'';
     $('#tieMode').value=state.tieMode;
-    $('#tieHelp').textContent=state.rankingMode==='partial'?'部分序列モードでは、登録された関係に適合する厳密序列のみを評価する。線形モードのPareto設定は適用しないよ。':modeHint();
+    $('#tieHelp').textContent=state.rankingMode==='partial'?'部分序列モードでは、登録された関係に適合する厳密序列のみを評価します。線形モードのPareto設定は適用しません。':modeHint();
   }
   function tabsHtml(){return state.inputs.map((input,i)=>`<button class="tab ${input.id===selectedInput()?.id?'active':''}" data-switch-input="${esc(input.id)}" role="tab" aria-selected="${input.id===selectedInput()?.id}" title="${esc(input.label)}">${formatHtml(input.label||`入力${i+1}`)}</button>`).join('')+'<button class="tabadd" data-add-input title="入力形式を追加">＋ 入力を追加</button>';}
   function violationStars(n,isFatal){
@@ -1520,12 +1564,12 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     const heading=`<div class="diagnosis-head"><div><h3>候補の評価診断 — ${esc(cand.label||'(無題の候補)')}</h3><p>現在の入力 ${esc(input.label||'(無題)')} ／ ${state.rankingMode==='partial'?'部分序列':state.tieMode==='pareto'?'層別Pareto':'線形・同位層'}${activeStrictOrder()?' ／ 厳密序列をプレビュー中':''}</p></div><button type="button" class="btn small" data-close-diagnosis aria-label="診断を閉じる">閉じる ×</button></div>`;
     let body='';diagnosisPreviewExamples=[];
     if(undecided){
-      body=`<p class="diagnosis-summary">? 敗退原因は確定できない</p><p>${ev.indeterminate?'部分序列の計算上限に達したため、正確な勝者・敗退制約を確定できない。':'線形・同位層の探索上限によりPareto近似で表示されているため、厳密序列についての敗退原因は確定できない。'}</p><p>制約数や同位グループを減らすか、一つの厳密序列を選んで再評価してね。</p>`;
+      body=`<p class="diagnosis-summary">? 敗退原因は確定できない</p><p>${ev.indeterminate?'部分序列の計算上限に達したため、正確な勝者・敗退制約を確定できません。':'線形・同位層の探索上限によりPareto近似で表示されているため、厳密序列についての敗退原因は確定できません。'}</p><p>制約数や同位グループを減らすか、一つの厳密序列を選んで再評価してください。</p>`;
     }else if(ev.winners.has(idx)){
-      body=`<p class="diagnosis-summary">☞ 少なくとも一つの許容序列で最適候補になる。</p><p>この候補について確定した致命的違反はない。部分序列や同位制約がある場合、ほかの許容序列では敗退する可能性もあるよ。</p>`;
+      body=`<p class="diagnosis-summary">☞ 少なくとも一つの許容序列で最適候補になる。</p><p>この候補について確定した致命的違反はない。部分序列や同位制約がある場合、ほかの許容序列では敗退する可能性もあります。</p>`;
     }else if(ev.pareto){
       const d=ev.dominance?.get(idx);
-      if(!d){body='<p>この候補の支配理由を特定できなかった。評価設定を確認してね。</p>';}
+      if(!d){body='<p>この候補の支配理由を特定できませんでした。評価設定を確認してください。</p>';}
       else{
         const other=candidates[d.competitor];
         body=`<p class="diagnosis-summary">ⓘ 第${d.layer}層でPareto支配されて敗退</p><p>${esc(other?.label||'(無題)')} は、この層のすべての制約で当該候補以下の違反数を持ち、少なくとも一つで違反数が少ない。</p><div class="diagnosis-subtitle">違反数が多い制約</div><div class="diagnosis-reason-list">${d.causes.map(id=>`<span class="diagnosis-reason ${tableauSetting(input,id)==='mask'?'masked':''}">${esc(byId.get(id)?.name||'(制約なし)')}</span>`).join('')}</div><p class="diagnosis-footnote">これは層別Pareto評価の支配関係であり、厳密序列での「最初の致命的違反」と同一ではない。</p>`;
@@ -1536,7 +1580,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       if(reasons.length){
         body+=`<div class="diagnosis-subtitle">敗退原因になりうる制約（${reasons.length}件）</div><div class="diagnosis-reason-list">${reasons.map(id=>`<span class="diagnosis-reason ${tableauSetting(input,id)==='mask'?'masked':''}" title="${tableauSetting(input,id)==='mask'?'このタブローでは列のみ非表示':''}">${esc(byId.get(id)?.name||'(不明)')}${tableauSetting(input,id)==='mask'?'（非表示）':''}</span>`).join('')}</div>`;
         const masked=reasons.filter(id=>tableauSetting(input,id)==='mask');
-        if(masked.length)body+=`<div class="diagnosis-note">列のみ非表示の制約（${esc(masked.map(id=>byId.get(id)?.name||id).join('、'))}）も評価に使われている。そのため、現在見えているセルだけでは敗退位置がわからない場合があるよ。</div>`;
+        if(masked.length)body+=`<div class="diagnosis-note">列のみ非表示の制約（${esc(masked.map(id=>byId.get(id)?.name||id).join('、'))}）も評価に使われている。そのため、現在見えているセルだけでは敗退位置を特定できない場合があります。</div>`;
         const examples=findDiagnosticExamples(input,idx,reasons);
         const rows=reasons.map(id=>{
           const sample=examples.get(id);
@@ -1546,8 +1590,8 @@ To the extent permitted by applicable law, the Software is provided as is, witho
           const compare=candidates[sample.competitor];
           return `<tr><td><span class="diagnosis-order">${formatHtml(byId.get(id)?.name||id,true)}</span></td><td><div class="diagnosis-order">${orderLabel}</div><div class="diagnosis-footnote">敗退時に残っている比較相手：${esc(compare?.label||'(無題)')}</div></td><td><button type="button" class="btn small" data-diagnosis-preview="${position}" title="この厳密序列でタブローを再評価">この序列で表示</button></td></tr>`;
         }).join('');
-        body+=`<div class="diagnosis-subtitle">敗退が起こる厳密序列の例</div><div style="overflow:auto"><table class="diagnosis-examples"><thead><tr><th>原因</th><th>許容序列の例</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div><p class="diagnosis-footnote">原因の集合は評価器が全適合序列を扱って算出。例示は先頭最大900序列を処理上限付きで調べるため、原因によっては例が表示されないことがある。「この序列で表示」は保存済みの制約関係を変更しない。</p>`;
-      }else body+='<p>現在の評価条件から敗退原因を取得できなかった。制約設定を確認してね。</p>';
+        body+=`<div class="diagnosis-subtitle">敗退が起こる厳密序列の例</div><div style="overflow:auto"><table class="diagnosis-examples"><thead><tr><th>原因</th><th>許容序列の例</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div><p class="diagnosis-footnote">原因の集合は評価器が全適合序列を扱って算出。例示は先頭最大900序列を処理上限付きで調べるため、原因によっては例が表示されないことがあります。「この序列で表示」は保存済みの制約関係を変更しません。</p>`;
+      }else body+='<p>現在の評価条件から敗退原因を取得できませんでした。制約設定を確認してください。</p>';
     }
     target.innerHTML=`<section class="diagnosis" aria-label="候補ごとの評価診断">${heading}<div class="diagnosis-body">${body}</div></section>`;
   }
@@ -1568,12 +1612,12 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       </div>
       <div class="metricrow"><span class="metric"><strong>${candidates.length} / ${input.candidates.length}</strong> 候補（表示 / 登録）</span><span class="metric"><strong>${constraints.length} / ${state.constraints.length}</strong> 制約（表示 / 登録）</span><span class="metric good" id="winnerCount"><strong>${evaluation.indeterminate?'判定保留':evaluation.winners.size}</strong> ${evaluation.indeterminate?'（計算上限）':'最適候補'}</span>${evaluation.approximate?'<span class="badge-warning">近似評価に切替</span>':''}</div>
     </div><div id="diagnosisPanel" aria-live="polite" class="diagnosis-inline"></div>`;
-    const perInputSettings=`<details class="tableau-view-settings" id="tableauSettings" ${tableauSettingsOpen?'open':''}><summary>この入力だけの制約表示・評価（${visibleConstraints().filter(c=>tableauSetting(input,c.id)!=='show').length}件を変更中）</summary><p class="tableau-view-help">左側の目ボタンとここでの「列のみ非表示」は同じ操作。勝者判定と全体図には残る。「評価から除外」は判定からも外すが全体図には残る。「全」ボタンだけは全体図からも除外する。設定は入力形ごとに独立し、JSONにも保存される。</p><div class="tableau-control-list">${visibleConstraints().map(c=>`<label class="tableau-control"><span class="tableau-control-name">${esc(c.name||'(無題)')}</span><select data-tableau-setting="${esc(c.id)}" aria-label="${esc(c.name)} のタブロー表示"><option value="show" ${tableauSetting(input,c.id)==='show'?'selected':''}>表示＋評価</option><option value="mask" ${tableauSetting(input,c.id)==='mask'?'selected':''}>列のみ非表示</option><option value="exclude" ${tableauSetting(input,c.id)==='exclude'?'selected':''}>評価から除外</option></select></label>`).join('')}</div><button class="btn small" data-reset-tableau-settings>この入力の設定をすべて元に戻す</button></details>`;
-    const copySettings=edit?`<div class="candidate-copy-settings"><label for="candidateCopyMode">⧉ 候補の複製設定</label><select id="candidateCopyMode" aria-label="候補を複製する際にコピーする内容"><option value="name" ${state.copyMode==='name'?'selected':''}>名前のみ（違反数0・表示）</option><option value="name-violations" ${state.copyMode==='name-violations'?'selected':''}>名前＋違反数（表示）</option><option value="all" ${state.copyMode==='all'?'selected':''}>名前＋違反数＋非表示状態</option></select><span class="candidate-copy-help">設定はすべての入力形に共通・JSONにも保存。新しい候補は元の直後へ。矢印はスマホでも使えるよ。</span></div>`:'';
+    const perInputSettings=`<details class="tableau-view-settings" id="tableauSettings" ${tableauSettingsOpen?'open':''}><summary>この入力だけの制約表示・評価（${visibleConstraints().filter(c=>tableauSetting(input,c.id)!=='show').length}件を変更中）</summary><p class="tableau-view-help">左側の目ボタンとここでの「列のみ非表示」は同じ操作。勝者判定と全体図には残ります。「評価から除外」は判定からも外すが全体図には残ります。「全」ボタンだけは全体図からも除外します。設定は入力形ごとに独立し、JSONにも保存されます。</p><div class="tableau-control-list">${visibleConstraints().map(c=>`<label class="tableau-control"><span class="tableau-control-name">${esc(c.name||'(無題)')}</span><select data-tableau-setting="${esc(c.id)}" aria-label="${esc(c.name)} のタブロー表示"><option value="show" ${tableauSetting(input,c.id)==='show'?'selected':''}>表示＋評価</option><option value="mask" ${tableauSetting(input,c.id)==='mask'?'selected':''}>列のみ非表示</option><option value="exclude" ${tableauSetting(input,c.id)==='exclude'?'selected':''}>評価から除外</option></select></label>`).join('')}</div><button class="btn small" data-reset-tableau-settings>この入力の設定をすべて元に戻す</button></details>`;
+    const copySettings=edit?`<div class="candidate-copy-settings"><label for="candidateCopyMode">⧉ 候補の複製設定</label><select id="candidateCopyMode" aria-label="候補を複製する際にコピーする内容"><option value="name" ${state.copyMode==='name'?'selected':''}>名前のみ（違反数0・表示）</option><option value="name-violations" ${state.copyMode==='name-violations'?'selected':''}>名前＋違反数（表示）</option><option value="all" ${state.copyMode==='all'?'selected':''}>名前＋違反数＋非表示状態</option></select><span class="candidate-copy-help">設定はすべての入力形に共通・JSONにも保存。新しい候補は元の直後へ。矢印はスマートフォンでも使用できます。</span></div>`:'';
     const probeIssues=tableauProbeOn?probeConflicts(input):[];
-    const probeAlert=probeIssues.length?`<div class="probe-alert" role="alert"><strong>⚠ 登録済みの序列と不一致（${probeIssues.length}件）</strong><div>${probeIssues.slice(0,6).map(t=>esc(t)).join('<br>')}${probeIssues.length>6?'<br>…ほかにも不一致あり':''}</div><small>これは仮の序列。矛盾していても検証は続行できるよ。</small></div>`:'<div class="probe-safe">登録済みの序列関係との明示的な矛盾は検出されていないよ。</div>';
-    const previewBanner=tableauProbeOn&&strict?`<div class="strictpreview probe-banner" role="status"><div class="strictpreview-body"><strong>⚗ 一時検証モード：制約名をドラッグして入れ替え</strong><div class="strictpreview-order">${strict.map(c=>formatHtml(c.name||'(無題)',true)).join(' ≫ ')}</div><div class="strictpreview-detail">この仮の序列で☞・*!・PNG・SVGを再評価。元の制約序列、樹形図、JSONは変更されない。</div>${probeAlert}</div><button class="btn small" data-stop-probe>↩ 検証を終了</button></div>`:strict?`<div class="strictpreview role="status"><div class="strictpreview-body"><strong>厳密序列のプレビュー中</strong><div class="strictpreview-order">${strict.map(c=>formatHtml(c.name||'(無題)',true)).join(' ≫ ')}</div><div class="strictpreview-detail">この序列で☞と*!を判定し、列の順序と画像出力にも反映。元の同位関係は保持されるよ。</div></div><button class="btn small" data-clear-preview>↩ 同位の評価に戻す</button></div>`:'';
-    if(!candidates.length)return heading+perInputSettings+previewBanner+copySettings+`<div class="tablewrapper"><div class="empty"><strong>${input.candidates.length?'表示中の出力候補がないよ':'候補が登録されていないよ'}</strong>${input.candidates.length?'非表示の候補はデータを保持しているよ。編集モードで再表示できる。':'候補を追加すると、勝者を自動判定するよ。'}${edit?'<p><button class="btn primary" data-add-candidate>＋ 出力候補を追加</button></p>':''}</div></div>`+hiddenCandidateHtml(input);
+    const probeAlert=probeIssues.length?`<div class="probe-alert" role="alert"><strong>⚠ 登録済みの序列と不一致（${probeIssues.length}件）</strong><div>${probeIssues.slice(0,6).map(t=>esc(t)).join('<br>')}${probeIssues.length>6?'<br>…ほかにも不一致あり':''}</div><small>これは仮の序列。矛盾していても検証は続行できます。</small></div>`:'<div class="probe-safe">登録済みの序列関係との明示的な矛盾は検出されていません。</div>';
+    const previewBanner=tableauProbeOn&&strict?`<div class="strictpreview probe-banner" role="status"><div class="strictpreview-body"><strong>⚗ 一時検証モード：制約名をドラッグして入れ替え</strong><div class="strictpreview-order">${strict.map(c=>formatHtml(c.name||'(無題)',true)).join(' ≫ ')}</div><div class="strictpreview-detail">この仮の序列で☞・*!・PNG・SVGを再評価。元の制約序列、樹形図、JSONは変更されません。</div>${probeAlert}</div><button class="btn small" data-stop-probe>↩ 検証を終了</button></div>`:strict?`<div class="strictpreview role="status"><div class="strictpreview-body"><strong>厳密序列のプレビュー中</strong><div class="strictpreview-order">${strict.map(c=>formatHtml(c.name||'(無題)',true)).join(' ≫ ')}</div><div class="strictpreview-detail">この序列で☞と*!を判定し、列の順序と画像出力にも反映。元の同位関係は保持されます。</div></div><button class="btn small" data-clear-preview>↩ 同位の評価に戻す</button></div>`:'';
+    if(!candidates.length)return heading+perInputSettings+previewBanner+copySettings+`<div class="tablewrapper"><div class="empty"><strong>${input.candidates.length?'表示中の出力候補がありません':'候補が登録されていません'}</strong>${input.candidates.length?'非表示の候補はデータを保持しています。編集モードで再表示できます。':'候補を追加すると、勝者を自動判定します。'}${edit?'<p><button class="btn primary" data-add-candidate>＋ 出力候補を追加</button></p>':''}</div></div>`+hiddenCandidateHtml(input);
     const head=state.rankingMode==='partial'
       ? (constraints.length?`<th class="tierth" colspan="${constraints.length}" scope="colgroup">部分序列：列の位置は優越関係を意味しない（検証モード時は仮の厳密序列）</th>`:'')
       : tiers.map((group,i)=>`<th class="tierth ${i?'boundary':''}" colspan="${group.length}" scope="colgroup">第${i+1}層${group.length>1?' · 同位 '+group.length+'制約':''}</th>`).join('');
@@ -1589,7 +1633,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       </tr>`;
     }).join('');
     const table=`<div class="tablewrapper"><div class="tablewrap"><table class="tableau" aria-label="最適性理論のタブロー"><thead><tr><th class="candheader" rowspan="2" scope="col">出力候補</th>${head}</tr><tr>${names}</tr></thead><tbody>${rows}</tbody></table></div><div class="tablefooter"><div>${edit?'<button class="addnew" data-add-candidate>＋ 出力候補を追加</button>':'<span class="footnote">* = 制約違反1回　/　*! = 決定的違反　/　☞ = 最適候補　/　ⓘ = 敗退理由を表示</span>'}</div><span class="footnote">違反数は 0 以上の整数で入力（最大 9999）。</span></div></div>`;
-    return heading+perInputSettings+previewBanner+copySettings+table+'<div class="imagehint" style="margin:-9px 20px 16px">画像出力：この入力で表示中の制約・候補のみ。列のみ非表示の制約も勝者判定には使う。細い黒枠・Times New Roman／日本語明朝体。上付き・下付き・小型大文字は詳細設定に従う。</div>'+hiddenCandidateHtml(input);
+    return heading+perInputSettings+previewBanner+copySettings+table+'<div class="imagehint" style="margin:-9px 20px 16px">画像出力：この入力で表示中の制約・候補のみ。列のみ非表示の制約も勝者判定に使用します。細い黒枠・Times New Roman／日本語明朝体。上付き・下付き・小型大文字は詳細設定に従う。</div>'+hiddenCandidateHtml(input);
   }
   function renderMain(){
     const prevScrollX=$('#mainContent .tablewrap')?.scrollLeft||0;
@@ -1598,7 +1642,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     if(prevSettingsOpen!==undefined)tableauSettingsOpen=prevSettingsOpen;
     $('#inputTabs').innerHTML=tabsHtml();
     const input=selectedInput();
-    if(!input){$('#mainContent').innerHTML='<div class="empty"><strong>入力形式がまだないよ</strong>「＋ 入力を追加」で新しいタブローを作成してね。</div>';renderOverview(null,null);renderRankingAnalysis(null,null);return;}
+    if(!input){$('#mainContent').innerHTML='<div class="empty"><strong>入力形式がまだありません</strong>「＋ 入力を追加」で新しいタブローを作成してください。</div>';renderOverview(null,null);renderRankingAnalysis(null,null);return;}
     const evaluation=evaluate(input);
     $('#mainContent').innerHTML=tableauHtml(input,tableauTiers(input),evaluation);
     const scroll=$('#mainContent .tablewrap');if(scroll){scroll.scrollLeft=prevScrollX;scroll.scrollTop=prevScrollY;}
@@ -1608,9 +1652,9 @@ To the extent permitted by applicable law, the Software is provided as is, witho
   }
   function renderOverview(input,evaluation){
     let text='';
-    if(!input)text='入力を追加すると、制約序列にもとづいて候補を比較するよ。';
-    else if(!visibleCandidates(input).length)text='表示中の出力候補がないよ。編集モードで非表示候補を再表示するか、新しい候補を追加してね。';
-    else if(evaluation.indeterminate)text='部分序列の計算上限に達したため、最適候補は未判定。誤った近似結果は表示しないよ。';
+    if(!input)text='入力を追加すると、制約序列にもとづいて候補を比較します。';
+    else if(!visibleCandidates(input).length)text='表示中の出力候補がありません。編集モードで非表示候補を再表示するか、新しい候補を追加してください。';
+    else if(evaluation.indeterminate)text='部分序列の計算上限に達したため、最適候補は未判定。誤った近似結果は表示しません。';
     else text=(activeStrictOrder()?'選択中の厳密序列での最適候補: ':'最適候補: ')+visibleCandidates(input).filter((_,i)=>evaluation.winners.has(i)).map(c=>c.label||'(無題)').join(' ／ ')+(evaluation.approximate?'（同位の可能な序列を列挙しきれなかったため、層別Pareto評価の結果）':'');
     const names=input&&!evaluation?.indeterminate&&visibleCandidates(input).length
       ?visibleCandidates(input).filter((_,i)=>evaluation.winners.has(i)).map(c=>formatHtml(c.label||'(無題)')).join(' ／ '):null;
@@ -1619,13 +1663,13 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       :esc(text);
     $('#overview').innerHTML=`<div class="overview-symbol" aria-hidden="true">☞</div><div><strong>現在の評価結果</strong><p>${formatted}</p></div>`;
   }
-  function render(){renderConstraints();renderMain();renderPartialEditor();renderDetailedSettings();if(workspaceView==='ranking')renderRankingExport();if(workspaceView==='library')renderLibrary();save();}
+  function render(){document.querySelector('.library-tab-count').textContent=libraryData.constraints.length;renderConstraints();renderMain();renderPartialEditor();renderDetailedSettings();if(workspaceView==='ranking')renderRankingExport();if(workspaceView==='library')renderLibrary();save();}
   function libraryUsed(entryId){return state.constraints.filter(c=>c.libraryRef?.entry_id===entryId).length;}
   function renderLibraryFilters(){
     const categories=[...new Set(libraryData.constraints.map(c=>c.category))].sort((a,b)=>a.localeCompare(b,'ja'));
     const currentCat=$('#libCategory').value,currentSource=$('#libSource').value;
     $('#libCategory').innerHTML='<option value="">すべての分野</option>'+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-    $('#libSource').innerHTML='<option value="">すべてのROA文献</option>'+libraryData.sources.map(s=>`<option value="${esc(s.id)}">${esc(s.id)} — ${esc(s.authors)}</option>`).join('');
+    $('#libSource').innerHTML='<option value="">すべての出典</option>'+libraryData.sources.map(s=>`<option value="${esc(s.id)}">${esc(sourceLabel(s))}</option>`).join('');
     $('#libCategory').value=categories.includes(currentCat)?currentCat:'';
     $('#libSource').value=libraryData.sources.some(s=>s.id===currentSource)?currentSource:'';
   }
@@ -1640,72 +1684,107 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     });
   }
   function renderLibrary(){
+    try{$('#libLegacy').hidden=!localStorage.getItem(OLD_LIBRARY_KEY);}catch{}
     renderLibraryFilters();
     const results=librarySearchResults();
     if(!results.some(c=>c.id===librarySelectedId))librarySelectedId=results[0]?.id??null;
     $('#libraryTotal').textContent=libraryData.constraints.length;
     document.querySelector('.library-tab-count').textContent=libraryData.constraints.length;
     $('#libFilteredCount').textContent=`${results.length} / ${libraryData.constraints.length}件`;
-    $('#libResults').innerHTML=results.map(c=>`<button type="button" class="library-entry ${c.id===librarySelectedId?'selected':''}" data-library-select="${esc(c.id)}" aria-pressed="${c.id===librarySelectedId}"><div class="library-entry-name">${formatHtml(c.display_name,true)}</div><div class="library-entry-info">${esc(c.source_id)} · 印刷p.${esc(c.print_pages)} ${c.adapted_label?' · 特殊化あり':''}${libraryUsed(c.id)?' · 採用済み':''}</div><div class="library-entry-summary">${esc(c.definition_jp)}</div></button>`).join('')||'<div class="empty">該当する制約はないよ。検索語や絞り込みを変更してね。</div>';
+    $('#libResults').innerHTML=results.map(c=>`<button type="button" class="library-entry ${c.id===librarySelectedId?'selected':''}" data-library-select="${esc(c.id)}" aria-pressed="${c.id===librarySelectedId}"><div class="library-entry-name">${formatHtml(c.display_name,true)}</div><div class="library-entry-info">${esc(sourceLabel(librarySource(c.source_id)))}${c.print_pages?" · "+esc(c.print_pages):""} ${c.adapted_label?' · 特殊化あり':''}${libraryUsed(c.id)?' · 採用済み':''}</div><div class="library-entry-summary">${esc(c.definition_jp)}</div></button>`).join('')||'<div class="empty">'+(libraryData.constraints.length?'検索条件に一致する制約はありません。':'登録済みの制約はありません。')+'</div>';
     renderLibraryDetail();
   }
   function renderLibraryDetail(){
     const c=libraryEntry(librarySelectedId),target=$('#libDetail');
-    if(!c){target.innerHTML='<div class="empty">左側から制約を選んでね。</div>';return;}
+    if(!c){target.innerHTML='<div class="empty">「制約を登録」から新しい項目を作成するか、ライブラリJSONを読み込んでください。</div>';return;}
     const s=librarySource(c.source_id)||{},used=libraryUsed(c.id);
     const alias=c.aliases.length?c.aliases.join(', '):'なし';
     const sourceLink=s.roa_url?`<a href="${esc(s.roa_url)}" target="_blank" rel="noopener noreferrer">ROA記事ページ ↗</a>`:'';
     const pdfLink=s.pdf_url?`<a href="${esc(s.pdf_url)}" target="_blank" rel="noopener noreferrer">ROA PDF ↗</a>`:'';
-    target.innerHTML=`<h3>${formatHtml(c.display_name,true)}</h3><div><span class="lib-tag">${esc(c.category)}</span><span class="lib-tag">${esc(c.source_id)}</span>${c.adapted_label?'<span class="lib-tag adapted">原典表記を特殊化した表示名</span>':''}<span class="lib-tag">要レビュー</span></div>
+    target.innerHTML=`<h3>${formatHtml(c.display_name,true)}</h3><div><span class="lib-tag">${esc(c.category)}</span><span class="lib-tag">${esc(sourceLabel(s))}</span>${c.adapted_label?'<span class="lib-tag adapted">原典表記を特殊化した表示名</span>':''}</div>
       <p class="lib-summary">${esc(c.definition_jp)}</p>
       <div class="actions"><button type="button" class="btn primary" data-library-add="${esc(c.id)}" ${used||state.constraints.length>=MAX_CONSTRAINTS?'disabled':''}>${used?'✓ このプロジェクトに追加済み':state.constraints.length>=MAX_CONSTRAINTS?'制約数の上限（100件）':'＋ 現在のタブローへ採用'}</button>${used?'<button type="button" class="btn" data-go-tableau>タブローを開く</button>':''}</div>
       <div class="lib-usage-count">このプロジェクトでの採用数: ${used} 件${used?'（採用後の名称や出典情報は独立して保持）':''}</div>
-      <dl class="library-details-grid"><dt>原典表記</dt><dd>${esc(c.source_notation)}</dd><dt>別名・検索語</dt><dd>${esc(alias)}</dd><dt>掲載ページ</dt><dd>印刷p.${esc(c.print_pages)} ／ ${esc(c.source_number)}</dd><dt>表示名の特殊化</dt><dd>${c.adapted_label?'あり（出典の一般スキーマなどを具体化）':'なし'}</dd><dt>原典関連の注記</dt><dd>${esc(c.notes||'なし')}</dd><dt>検証状態</dt><dd>${esc(c.status)}</dd></dl>
-      <div class="library-source-card"><strong>収録文献：${esc(s.authors)} (${esc(s.year_reference)})</strong><div><em>${esc(s.title)}</em></div><div>${esc(s.id)} ${s.notes?'— '+esc(s.notes):''}</div>${sourceLink}${pdfLink}</div>
-      <div class="lib-editor"><h4>このライブラリの説明を編集</h4><p class="hint">ここで変更するのはライブラリ項目のみ。採用済み制約の名称・出典情報・違反数には遡及反映しないよ。</p>
-      <label for="libDefinition">日本語による定義・説明<textarea id="libDefinition" maxlength="2000" rows="3">${esc(c.definition_jp)}</textarea></label>
-      <label for="libUserNote">個人用メモ（原典注記とは別）<textarea id="libUserNote" maxlength="2000" rows="3" placeholder="適用領域や利用上の注意など">${esc(c.user_note||'')}</textarea></label>
-      <div class="actions"><button type="button" class="btn primary small" data-library-save="${esc(c.id)}">説明・メモを保存</button><button type="button" class="btn small" data-library-reset-entry="${esc(c.id)}" ${ROA_LIBRARY_SEED.constraints.some(x=>x.id===c.id)?'':'disabled'}>この項目の説明を初期化</button></div></div>
-      <p class="lib-notice">掲載文献は当該制約の初出を保証しない。一般スキーマをIO/BRなどに具体化した制約やEDGEMOSTのような未指定パラメータのある制約は、分析への採用前に適用範囲を確認してね。</p>`;
+      <dl class="library-details-grid"><dt>原典表記</dt><dd>${esc(c.source_notation)}</dd><dt>別名・検索語</dt><dd>${esc(alias)}</dd><dt>掲載ページ</dt><dd>${esc([c.print_pages,c.source_number].filter(Boolean).join(' ／ ')||'—')}</dd><dt>表示名の特殊化</dt><dd>${c.adapted_label?'あり（出典の一般スキーマなどを具体化）':'なし'}</dd><dt>原典関連の注記</dt><dd>${esc(c.notes||'なし')}</dd><dt>検証状態</dt><dd>${esc(c.status)}</dd></dl>
+      <div class="library-source-card"><strong>出典：${esc(sourceLabel(s))}</strong><div>${esc(s.notes||"")}</div>${sourceLink}${pdfLink}</div>
+      <div class="lib-editor"><h4>個人用メモ</h4><p style="white-space:pre-wrap">${esc(c.user_note||'なし')}</p>
+      <div class="actions"><button class="btn small" data-library-edit="${esc(c.id)}">編集</button><button class="btn small" data-library-remove="${esc(c.id)}">削除</button></div></div>
+      <p class="lib-notice">項目の編集・削除は、採用済みの制約や出典情報、違反数には影響しません。</p>`;
   }
   function addLibraryConstraint(id){
     const entry=libraryEntry(id);
-    if(!entry)return notify('このライブラリ項目は見つからないよ。');
-    if(libraryUsed(id))return notify('同じライブラリ項目はすでに採用されているよ。');
-    if(state.constraints.length>=MAX_CONSTRAINTS)return notify('制約は最大100件だよ。');
+    if(!entry)return notify('このライブラリ項目は見つかりません。');
+    if(libraryUsed(id))return notify('同じライブラリ項目はすでに採用されています。');
+    if(state.constraints.length>=MAX_CONSTRAINTS)return notify('制約は最大100件です。');
     const constraintId=uid('k');
     state.constraints.push({id:constraintId,name:entry.display_name.slice(0,150),tieWithPrevious:false,hidden:false,libraryRef:snapshotForLibrary(entry)});
     for(const input of state.inputs)for(const c of input.candidates)c.violations[constraintId]=0;
     strictPreviewIds=null;render();
-    notify(`「${entry.display_name}」を制約の末尾に追加したよ。違反数は手入力してね。`);
+    notify(`「${entry.display_name}」を制約の末尾に追加しました。違反数は手入力してください。`);
   }
-  function updateLibraryItem(id){
-    const c=libraryEntry(id);if(!c)return;
-    c.definition_jp=$('#libDefinition').value.slice(0,2000);
-    c.user_note=$('#libUserNote').value.slice(0,2000);
-    saveLibrary();renderLibrary();notify('ライブラリ項目の説明と個人メモを保存したよ。既存タブローには反映されない。');
+  function sourceLabel(s){
+    return [s?.authors,s?.year_reference,s?.title].filter(Boolean).join(' · ')||'出典未指定';
   }
-  function resetLibraryItem(id){
-    const c=libraryEntry(id),seed=ROA_LIBRARY_SEED.constraints.find(x=>x.id===id);
-    if(!c||!seed)return;
-    if(!confirm('この項目の日本語説明と個人メモを初期状態に戻す？'))return;
-    c.definition_jp=seed.definition_jp;c.user_note='';saveLibrary();renderLibrary();notify('この項目の説明を初期化したよ。');
+  function openLibraryEditor(id){
+    const c=libraryEntry(id),s=librarySource(c?.source_id),form=$('#libForm');
+    form.dataset.entry=id||'';
+    $('#libCaption').textContent=c?'制約の編集':'制約の登録';
+    for(const el of form.elements)if(el.name)el.value=c?.[el.name]??s?.[el.name]??'';
+    $('#libDialog').showModal();
+  }
+  function editLibrary(data,id,values){
+    const old=data.constraints.find(c=>c.id===id);
+    const name=values.display_name.trim();
+    if(!name)throw Error('制約名を入力してください。');
+    if(id&&!old)throw Error('編集対象が見つかりません。');
+    const {authors,year_reference,title,...details}=values;
+    const same=s=>s.authors===authors&&s.year_reference===year_reference&&s.title===title;
+    const previous=data.sources.find(s=>s.id===old?.source_id);
+    // Preserve shared citations and never attach an old URL to a different work.
+    const source=(previous&&same(previous)?previous:data.sources.find(same))||
+      {id:uid('src'),authors,year_reference,title};
+    const item={...old,...details,id:old?.id||uid('entry'),display_name:name,
+      category:details.category||'未分類',source_id:source.id,status:'ユーザー定義'};
+    const constraints=old?data.constraints.map(c=>c===old?item:c):[...data.constraints,item];
+    return {item,data:withSources(data,constraints,old,source)};
+  }
+  function withSources(data,constraints,old,source){
+    const sources=data.sources.filter(s=>s.id!==old?.source_id||constraints.some(c=>c.source_id===s.id));
+    if(source&&!sources.includes(source))sources.push(source);
+    return {...data,sources,constraints};
+  }
+  function submitLibrary(e){
+    e.preventDefault();
+    const form=e.target,values=Object.fromEntries(new FormData(form));
+    try{
+      const result=editLibrary(libraryData,form.dataset.entry,values);
+      if(commitLibrary(result.data,result.item.id,'制約を保存しました。'))$('#libDialog').close();
+    }catch(err){alert(err.message);}
+  }
+  function removeEntry(id){
+    const old=libraryEntry(id);
+    if(!old||!confirm('「'+old.display_name+'」をライブラリから削除しますか？ タブローは変更されません。'))return;
+    commitLibrary(withSources(libraryData,libraryData.constraints.filter(c=>c!==old),old),null,'制約をライブラリから削除しました。');
+  }
+  function replaceLibrary(lib){
+    if(confirm('現在のライブラリを'+lib.constraints.length+'件のデータで置き換えますか？ タブローと旧版の保存データは変更されません。')){
+      commitLibrary(lib,lib.constraints[0]?.id??null,'ライブラリを読み込みました。');
+    }
   }
   function exportLibraryJSON(){
-    downloadBlob(new Blob([JSON.stringify(libraryData,null,2)+'\n'],{type:'application/json;charset=utf-8'}),'ot-roa-constraint-library-v9.json');
-    notify('ライブラリJSONを書き出したよ（タブローデータとは別）。');
+    downloadBlob(new Blob([JSON.stringify(libraryData,null,2)+'\n'],{type:'application/json;charset=utf-8'}),'ot-constraint-library-v9.json');
+    notify('ライブラリJSONを書き出しました（タブローデータとは別）。');
   }
   async function importLibraryJSON(file){
     if(!file)return;
-    if(file.size>MAX_JSON_BYTES)return notify('JSONが大きすぎるよ（最大2 MB）。');
+    if(file.size>MAX_JSON_BYTES)return notify('JSONが大きすぎます（最大2 MB）。');
     try{
       const parsed=JSON.parse(await file.text()),lib=validateLibrary(parsed);
-      if(!confirm(`ライブラリを${lib.constraints.length}項目のJSONで置き換える？ 現在のタブローは変更しないよ。`))return;
-      libraryData=lib;librarySelectedId=lib.constraints[0]?.id??null;$('#libSearch').value='';$('#libCategory').value='';$('#libSource').value='';saveLibrary();renderLibrary();notify('ライブラリJSONを読み込んだよ。');
-    }catch(err){notify('ライブラリJSONを読み込めなかったよ: '+err.message);}finally{$('#libFileInput').value='';}
+      replaceLibrary(lib);
+    }catch(err){notify('ライブラリJSONを読み込めませんでした: '+err.message);}finally{$('#libFileInput').value='';}
   }
   function openLibraryProvenance(id){
-    if(!libraryEntry(id))return notify('採用時の出典はJSONに残っているけれど、現在のライブラリにはその項目がないよ。');
+    if(!libraryEntry(id))return notify('採用時の出典はJSONに残っていますが、現在のライブラリにはその項目がありません。');
     $('#libSearch').value='';$('#libCategory').value='';$('#libSource').value='';librarySelectedId=id;
     setWorkspaceView('library');renderLibrary();
   }
@@ -1717,16 +1796,16 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     const [item]=state.constraints.splice(from,1);state.constraints.splice(to,0,item);
     state.constraints.forEach((c,i)=>c.tieWithPrevious=i>0&&!!ties[i]);render();
   }
-  function addInput(){if(state.inputs.length>=MAX_INPUTS)return notify('入力形式は最大100件だよ。');
+  function addInput(){if(state.inputs.length>=MAX_INPUTS)return notify('入力形式は最大100件です。');
     const id=uid('in');state.inputs.push({id,label:'/input/',candidates:[{id:uid('cand'),label:'[candidate A]',hidden:false,violations:{}},{id:uid('cand'),label:'[candidate B]',hidden:false,violations:{}}]});state.activeInputId=id;tableauProbeOn=false;probeOrderIds=null;probeInputId=null;editMode=true;render();$('#inputTitle')?.focus();$('#inputTitle')?.select();}
-  function addCandidate(){const i=selectedInput();if(!i)return;if(i.candidates.length>=MAX_CANDIDATES)return notify('1入力の候補は最大500件だよ。');
+  function addCandidate(){const i=selectedInput();if(!i)return;if(i.candidates.length>=MAX_CANDIDATES)return notify('1入力の候補は最大500件です。');
     i.candidates.push({id:uid('cand'),label:'[candidate '+(i.candidates.length+1)+']',hidden:false,violations:{}});editMode=true;render();const fields=document.querySelectorAll('[data-cand-name]');fields[fields.length-1]?.focus();fields[fields.length-1]?.select();}
   // Copy settings are project-wide. We always mint a fresh ID, even when the
   // source is hidden. Violation keys are copied by constraint ID (including
   // currently masked/excluded constraints), never by visible table-column index.
   function duplicateCandidate(id){
     const input=selectedInput();if(!input)return;
-    if(input.candidates.length>=MAX_CANDIDATES)return notify('1入力の候補は最大500件。複製できないよ。');
+    if(input.candidates.length>=MAX_CANDIDATES)return notify('1入力の候補は最大500件。複製できません。');
     const index=input.candidates.findIndex(c=>c.id===id);if(index<0)return;
     const source=input.candidates[index],mode=state.copyMode||'name-violations';
     const newCandidate={id:uid('cand'),label:source.label,hidden:mode==='all'?!!source.hidden:false,
@@ -1737,7 +1816,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       const field=[...document.querySelectorAll('[data-cand-name]')].find(el=>el.dataset.candName===newCandidate.id);
       field?.focus({preventScroll:true});field?.select();
     }
-    notify(`「${source.label}」を直後に複製したよ（${mode==='name'?'名前のみ':mode==='all'?'表示状態も含む':'違反数も複製'}）。`);
+    notify(`「${source.label}」を直後に複製しました（${mode==='name'?'名前のみ':mode==='all'?'表示状態も含む':'違反数も複製'}）。`);
   }
   // Move within visible or hidden candidates only; preserve the slots occupied
   // by the OTHER group. Re-enabling a hidden candidate restores its saved slot.
@@ -1761,9 +1840,9 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     if(from<0||to<0||from===to)return;
     const [moving]=visible.splice(from,1);visible.splice(to,0,moving);
     positions.forEach((index,i)=>{input.candidates[index]=visible[i];});
-    renderMain();save();notify('候補の並び順を変更したよ。画像とJSONにも反映される。');
+    renderMain();save();notify('候補の並び順を変更しました。画像とJSONにも反映されます。');
   }
-  function addConstraint(){if(state.constraints.length>=MAX_CONSTRAINTS)return notify('制約は最大100件だよ。');strictPreviewIds=null;state.constraints.push({id:uid('k'),name:'NEW-CONSTRAINT',tieWithPrevious:false,hidden:false});render();const els=document.querySelectorAll('[data-con-name]');els[els.length-1]?.focus();els[els.length-1]?.select();}
+  function addConstraint(){if(state.constraints.length>=MAX_CONSTRAINTS)return notify('制約は最大100件です。');strictPreviewIds=null;state.constraints.push({id:uid('k'),name:'NEW-CONSTRAINT',tieWithPrevious:false,hidden:false});render();const els=document.querySelectorAll('[data-con-name]');els[els.length-1]?.focus();els[els.length-1]?.select();}
   // Sidebar eye affects ONLY the selected input; the global graph stays intact.
   function toggleTableauConstraint(n){
     const c=state.constraints[n],input=selectedInput();
@@ -1773,13 +1852,13 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     if(old==='show')input.tableauOverrides[c.id]='mask';
     else delete input.tableauOverrides[c.id];
     strictPreviewIds=null;tableauSettingsOpen=true;render();
-    notify(`制約「${c.name}」を${old==='show'?'この入力のタブローで列のみ非表示（樹形図と評価は維持）':'この入力のタブローに再表示'}にしたよ。`);
+    notify(`制約「${c.name}」を${old==='show'?'この入力のタブローで列のみ非表示（樹形図と評価は維持）':'この入力のタブローに再表示'}にしました。`);
   }
   // Explicit global switch is separate from the per-input eye.
   function toggleConstraint(n){
     const c=state.constraints[n];if(!c)return;
     c.hidden=!c.hidden;strictPreviewIds=null;render();
-    notify(`制約「${c.name}」を${c.hidden?'全体で非表示（樹形図・評価からも除外）':'全体に再表示'}にしたよ。`);
+    notify(`制約「${c.name}」を${c.hidden?'全体で非表示（樹形図・評価からも除外）':'全体に再表示'}にしました。`);
   }
   function convertGlobalHiddenToInputMask(){
     const input=selectedInput();if(!input)return;
@@ -1787,15 +1866,15 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     input.tableauOverrides??={};
     for(const c of hidden){c.hidden=false;input.tableauOverrides[c.id]='mask';}
     strictPreviewIds=null;tableauSettingsOpen=true;render();
-    notify(`${hidden.length}件をこの入力だけの列非表示に移したよ。樹形図にはすべて表示される。`);
+    notify(`${hidden.length}件をこの入力だけの列非表示に移しました。樹形図にはすべて表示されます。`);
   }
   function toggleCandidate(id){
     const input=selectedInput(),cand=input?.candidates.find(c=>c.id===id);if(!cand)return;
     cand.hidden=!cand.hidden;render();
-    notify(`候補「${cand.label}」を${cand.hidden?'非表示にしたよ（違反数は保持）':'再表示したよ'}。`);
+    notify(`候補「${cand.label}」を${cand.hidden?'非表示にしました（違反数は保持）':'再表示しました'}。`);
   }
   function removeConstraint(n){if(!Number.isInteger(n)||!state.constraints[n])return;
-    if(!confirm(`制約「${state.constraints[n].name}」とその違反数を削除する？`))return;
+    if(!confirm(`制約「${state.constraints[n].name}」とその違反数を削除しますか？`))return;
     const id=state.constraints[n].id;
     strictPreviewIds=null;
     state.constraints.splice(n,1);if(state.constraints.length)state.constraints[0].tieWithPrevious=false;
@@ -1806,12 +1885,12 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     for(const input of state.inputs)for(const cand of input.candidates)delete cand.violations[id];
     render();}
   function removeInput(){const input=selectedInput();if(!input)return;
-    if(!confirm(`入力「${input.label}」とその候補をすべて削除する？`))return;
+    if(!confirm(`入力「${input.label}」とその候補をすべて削除しますか？`))return;
     const index=state.inputs.findIndex(i=>i.id===input.id);state.inputs.splice(index,1);
     state.activeInputId=state.inputs[Math.min(index,state.inputs.length-1)]?.id??null;
     tableauProbeOn=false;probeOrderIds=null;probeInputId=null;render();}
   function removeCandidate(id){const input=selectedInput();if(!input)return;const cand=input.candidates.find(c=>c.id===id);if(!cand)return;
-    if(!confirm(`候補「${cand.label}」を削除する？`))return;
+    if(!confirm(`候補「${cand.label}」を削除しますか？`))return;
     input.candidates=input.candidates.filter(c=>c.id!==id);if(diagnosedCandidateId===id)diagnosedCandidateId=null;render();}
   function updateWinnersWithoutRerender(){const input=selectedInput();if(!input)return;const result=evaluate(input),candidates=visibleCandidates(input);
     for(let i=0;i<candidates.length;i++){
@@ -1840,10 +1919,10 @@ To the extent permitted by applicable law, the Software is provided as is, witho
   const PAPER_FONT='"Times New Roman","Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif';
   function buildSVG(){
     const input=selectedInput();
-    if(!input||!visibleCandidates(input).length)throw Error('画像にする表示中の出力候補がないよ。');
+    if(!input||!visibleCandidates(input).length)throw Error('画像にする表示中の出力候補がありません。');
     const tiers=tableauTiers(input),constraints=tiers.flat(),candidates=visibleCandidates(input),ev=evaluate(input);
     const ctx=document.createElement('canvas').getContext('2d');
-    if(!ctx)throw Error('ブラウザが文字サイズ計測に対応していないよ。');
+    if(!ctx)throw Error('ブラウザが文字サイズ計測に対応していません。');
     const fsize=17;
     const font=(px,smallCaps=false)=>`${smallCaps?'small-caps ':''}${px}px ${PAPER_FONT}`;
     function measure(text,px=fsize,smallCaps=false){return richMeasure(ctx,text,px,smallCaps);}
@@ -1857,7 +1936,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     const widths=[candidateWidth,...columnWidths];
     const x=[margin];for(const width of widths)x.push(x[x.length-1]+width);
     const totalW=x[x.length-1]+margin;
-    // 同位は縦の破線のみで表す。専用の見出し行は設けない。
+    // 同位は縦の破線のみで表す。専用の見出し行は設けません。
     const columnLines=constraints.map((c,i)=>splitLines(c.name||' ',columnWidths[i]-20,17,true));
     const inputLines=splitLines(input.label||' ',candidateWidth-34,19);
     const headerHeight=Math.max(48,...columnLines.map(lines=>lines.length*21+17),inputLines.length*24+18);
@@ -1932,25 +2011,25 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       const filename='OT-tableau'+(cleaned?'-'+cleaned:'')+(tableauProbeOn?'-probe':activeStrictOrder()?'-strict':'')+'.'+ext;
       if(ext==='svg'){
         downloadBlob(new Blob([figure.xml],{type:'image/svg+xml;charset=utf-8'}),filename);
-        notify('SVG（拡大しても鮮明）を書き出したよ。');return;
+        notify('SVG（拡大しても鮮明）を書き出しました。');return;
       }
       const scale=3;
       const w=Math.ceil(figure.width*scale),h=Math.ceil(figure.height*scale);
-      if(w>16384||h>16384||w*h>45000000)throw Error('PNGには表が大きすぎるため、SVGで保存してね。');
+      if(w>16384||h>16384||w*h>45000000)throw Error('PNGには表が大きすぎるため、SVGで保存してください。');
       const svgBlob=new Blob([figure.xml],{type:'image/svg+xml;charset=utf-8'});
       const url=URL.createObjectURL(svgBlob);
       const img=new Image();
       try{
-        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('SVGの画像化に失敗したよ。'));img.src=url;});
+        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('SVGの画像化に失敗しました。'));img.src=url;});
         const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-        const ctx=canvas.getContext('2d');if(!ctx)throw Error('PNG描画に対応していないよ。');
+        const ctx=canvas.getContext('2d');if(!ctx)throw Error('PNG描画に対応していません。');
         ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
         ctx.drawImage(img,0,0,w,h);
-        const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNGの作成に失敗したよ。')),'image/png'));
+        const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNGの作成に失敗しました。')),'image/png'));
         downloadBlob(blob,filename);
       }finally{URL.revokeObjectURL(url);}
-      notify('高解像度PNGを書き出したよ。');
-    }catch(err){notify('画像を保存できなかったよ: '+err.message);console.warn(err);}
+      notify('高解像度PNGを書き出しました。');
+    }catch(err){notify('画像を保存できませんでした: '+err.message);console.warn(err);}
   }
   // v5: A non-mutating ranking export view. Ranking tiers come from the same
   // data structure as the tableau; view settings never enter the project JSON.
@@ -1987,9 +2066,9 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     const source=$('#rankingSource');
     source.innerHTML='<option value="base">基本序列（同位を維持）</option><option value="strict"'+(strict?'':' disabled')+'>選択中の厳密序列'+(strict?'':'（プレビューなし）')+'</option>';
     source.value=rankingSource;
-    $('#rankingSourceHelp').textContent=state.rankingMode==='partial'&&rankingSource==='base'?'基本図は全体の制約を表示。否定情報は図の下に付記し、タブローごとの表示・評価設定に左右されないよ。':strict
-      ? 'タブロー画面で一時プレビュー中の厳密序列も選べるよ。どちらも元のデータは変更しない。'
-      : '厳密序列を使うときは、タブロー画面の「同位制約を展開した勝者一覧」から「この序列で表示」を選んでね。';
+    $('#rankingSourceHelp').textContent=state.rankingMode==='partial'&&rankingSource==='base'?'基本図は全体の制約を表示。否定情報は図の下に付記し、タブローごとの表示・評価設定に左右されません。':strict
+      ? 'タブロー画面で一時プレビュー中の厳密序列も選択できます。どちらも元のデータは変更しません。'
+      : '厳密序列を使うときは、タブロー画面の「同位制約を展開した勝者一覧」から「この序列で表示」を選択してください。';
     const empty=!tiers.length;
     host.querySelectorAll('[data-rank-copy],[data-rank-html],[data-rank-rtf],[data-rank-image]').forEach(button=>{button.disabled=empty;});
     $('#rankingEmpty').classList.toggle('hidden',!empty);
@@ -2011,7 +2090,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     try{
       $('#rankingDiagramPreview').innerHTML=(state.rankingMode==='partial'&&rankingSource==='base'?buildPartialTreeSVG():buildRankingTreeSVG(tiers)).xml;
     }catch(err){
-      $('#rankingDiagramPreview').textContent='図を描画できなかったよ: '+err.message;
+      $('#rankingDiagramPreview').textContent='図を描画できませんでした: '+err.message;
       console.warn(err);
     }
   }
@@ -2032,7 +2111,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
   }
   function rankingMeasure(){
     const ctx=document.createElement('canvas').getContext('2d');
-    if(!ctx)throw Error('文字幅を計測できないブラウザだよ。');
+    if(!ctx)throw Error('文字幅を計測できないブラウザです。');
     return {measure:(s,px=19,sc=true)=>richMeasure(ctx,s,px,sc),wrap:(s,w,px=19,sc=true)=>richWrap(ctx,s,w,px,sc)};
   }
   function buildRankingTextSVG(tiers){
@@ -2151,27 +2230,27 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     try{
       if(document.fonts?.ready)await document.fonts.ready;
       const tiers=chosenRankingTiers();
-      if(!tiers.length)throw Error('表示する制約がないよ。');
+      if(!tiers.length)throw Error('表示する制約がありません。');
       const figure=kind==='tree'?(state.rankingMode==='partial'&&rankingSource==='base'?buildPartialTreeSVG():buildRankingTreeSVG(tiers)):buildRankingTextSVG(tiers);
       const filename=`OT-ranking-${kind==='tree'?'tree':'text'}${state.rankingMode==='partial'?'-partial':''}${rankingSource==='strict'?'-strict':''}.${ext}`;
       if(ext==='svg'){
         downloadBlob(new Blob([figure.xml],{type:'image/svg+xml;charset=utf-8'}),filename);
-        notify('SVGを保存したよ。');return;
+        notify('SVGを保存しました。');return;
       }
       const scale=3,w=Math.ceil(figure.width*scale),h=Math.ceil(figure.height*scale);
-      if(w>16384||h>16384||w*h>45000000)throw Error('PNGには図が大きすぎるのでSVGを使ってね。');
+      if(w>16384||h>16384||w*h>45000000)throw Error('PNGには図が大きすぎるのでSVGを使用してください。');
       const url=URL.createObjectURL(new Blob([figure.xml],{type:'image/svg+xml;charset=utf-8'}));
       try{
         const img=new Image();
-        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('画像化に失敗したよ。'));img.src=url;});
+        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('画像化に失敗しました。'));img.src=url;});
         const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-        const ctx=canvas.getContext('2d');if(!ctx)throw Error('ブラウザでPNGを作れないよ。');
+        const ctx=canvas.getContext('2d');if(!ctx)throw Error('ブラウザでPNGを作成できません。');
         ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
-        const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG変換に失敗したよ。')),'image/png'));
+        const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG変換に失敗しました。')),'image/png'));
         downloadBlob(blob,filename);
       }finally{URL.revokeObjectURL(url);}
-      notify('高解像度PNGを保存したよ。');
-    }catch(err){notify('書き出しに失敗したよ: '+err.message);console.warn(err);}
+      notify('高解像度PNGを保存しました。');
+    }catch(err){notify('書き出しに失敗しました: '+err.message);console.warn(err);}
   }
   // Word-safe HTML carries styles on every text span rather than depending
   // on styles in <head>. Word may still ignore font-variant on HTML paste.
@@ -2218,16 +2297,16 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     return `{\\rtf1\\ansi\\ansicpg1252\\deff0\\uc1{\\fonttbl{\\f0\\fnil Times New Roman;}}\\viewkind4\\pard\\plain\\f0\\fs${uiPrefs.rankingCopyFontPt*2} ${content}\\par}`;
   }
   function saveRankingRTF(){
-    const tiers=chosenRankingTiers();if(!tiers.length)return notify('制約がないよ。');
+    const tiers=chosenRankingTiers();if(!tiers.length)return notify('制約がありません。');
     const filename=`OT-ranking-text${state.rankingMode==='partial'?'-partial':''}${rankingSource==='strict'?'-strict':''}.rtf`;
     downloadBlob(new Blob([rankRTFFile(tiers)],{type:'application/rtf'}),filename);
-    notify('Word用RTFを保存したよ。Wordで開いて文字書式を確認してね。');
+    notify('Word用RTFを保存しました。Wordで開いて文字書式を確認してください。');
   }
   function saveRankingHTML(){
-    const tiers=chosenRankingTiers();if(!tiers.length)return notify('制約がないよ。');
+    const tiers=chosenRankingTiers();if(!tiers.length)return notify('制約がありません。');
     const name=`OT-ranking-text${state.rankingMode==='partial'?'-partial':''}${rankingSource==='strict'?'-strict':''}.html`;
     downloadBlob(new Blob([rankHTMLFile(tiers)],{type:'text/html;charset=utf-8'}),name);
-    notify('書式付きHTMLを保存したよ。');
+    notify('書式付きHTMLを保存しました。');
   }
   async function copyPlainRankingText(txt){
     if(navigator.clipboard?.writeText){
@@ -2235,12 +2314,12 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     }
     const ta=document.createElement('textarea');
     ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
-    try{if(!document.execCommand('copy'))throw Error('ブラウザのコピー機能が使えないよ。');}
+    try{if(!document.execCommand('copy'))throw Error('ブラウザのコピー機能が使用できません。');}
     finally{ta.remove();}
   }
   async function copyRankingText(rich){
     const tiers=chosenRankingTiers();
-    if(!tiers.length)return notify('コピーする制約がないよ。');
+    if(!tiers.length)return notify('コピーする制約がありません。');
     const plain=rankingPlain(tiers);
     if(rich&&navigator.clipboard?.write&&typeof ClipboardItem!=='undefined'){
       try{
@@ -2249,13 +2328,13 @@ To the extent permitted by applicable law, the Software is provided as is, witho
           'text/html':new Blob([`<p style="font-family:'Times New Roman',serif;font-size:${uiPrefs.rankingCopyFontPt}pt">${wordRankingRichBody(tiers)}</p>`],{type:'text/html'})
         });
         await navigator.clipboard.write([item]);
-        notify('HTML書式付きでコピーしたよ。Wordで小型大文字が失われる場合はRTF書き出しを使ってね。');return;
+        notify('HTML書式付きでコピーしました。Wordで小型大文字が失われる場合はRTF書き出しを使用してください。');return;
       }catch(err){console.warn('書式付きコピーを使用できません',err);}
     }
     try{
       await copyPlainRankingText(plain);
-      notify(rich?'書式付きコピーは非対応のため、通常のテキストとしてコピーしたよ。':'テキストをコピーしたよ（書式は含まれないよ）。');
-    }catch(err){notify('コピーできなかったよ: '+err.message);}
+      notify(rich?'書式付きコピーは非対応のため、通常のテキストとしてコピーしました。':'テキストをコピーしました（書式は含まれません）。');
+    }catch(err){notify('コピーできませんでした: '+err.message);}
   }
 
 
@@ -2387,23 +2466,23 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     }).join('');
     const hasNext=!!s.buffer||s.pages.length>s.page+1;
     const pageSummary=page.length?`${base+1}〜${base+page.length}件目`:'該当する厳密序列なし';
-    const endMessage=s.capped?'一覧の保存上限（24,000件）に到達。候補別探索は引き続き利用できるよ。':s.finished?`全${(s.pages.length-1)*RANKING_DISPLAY_LIMIT+(s.pages.at(-1)?.length||0)}件を列挙済み。`:'表示外にも別の勝者が存在する可能性があるよ。';
+    const endMessage=s.capped?'一覧の保存上限（24,000件）に到達。候補別探索は引き続き利用できます。':s.finished?`全${(s.pages.length-1)*RANKING_DISPLAY_LIMIT+(s.pages.at(-1)?.length||0)}件を列挙済み。`:'表示外にも別の勝者が存在する可能性があります。';
     const optionHtml='<option value="">勝利を確認したい候補を選択</option>'+candidates.map(c=>'<option value="'+esc(c.id)+'" '+(s.targetId===c.id?'selected':'')+'>'+esc(c.label||'(無題)')+'</option>').join('');
     const found=s.targetWitness;
     const foundLabel=found?found.order.map(c=>formatHtml(c.name||'(無題)',true)).join(' ≫ '):'';
-    const targetStatus=!s.targetId?'候補を選択すると、勝利する序列を優先的に探せるよ。':
-      found?'指定候補が勝つ厳密序列を発見したよ（存在を確認）。':
+    const targetStatus=!s.targetId?'候補を選択すると、勝利する序列を優先的に探索できます。':
+      found?'指定候補が勝つ厳密序列を発見しました（存在を確認）。':
       s.targetExhausted?'全適合序列を調べた結果、指定候補が勝つ序列はなかった。':
       s.targetBranches?`探索途中：${s.targetBranches.toLocaleString('ja-JP')}分岐を確認。見つからないことは未証明。`:'未探索。';
     const title=state.rankingMode==='partial'?'部分序列に適合する厳密序列と勝者':'同位制約を展開した勝者一覧';
     target.innerHTML='<section class="rankinganalysis"><details id="rankingDetails" '+(wasOpen?'open':'')+'><summary><span class="rankingtitle">'+title+'</span><span class="rankingsub">'+pageSummary+(s.finished?' ／ 全件確認済み':' ／ 120件ずつ表示')+'</span></summary>'+
-      '<p class="rankinghelp">「この序列で表示」はプレビューのみ。序列関係・違反数・JSONは変更しない。☞の全体判定は一覧と独立し、評価上限に達した場合は判定保留となる。</p>'+
+      '<p class="rankinghelp">「この序列で表示」はプレビューのみ。序列関係・違反数・JSONは変更しません。☞の全体判定は一覧と独立し、評価上限に達した場合は判定保留となる。</p>'+
       '<div class="ranking-scroll"><table class="rankingtable"><thead><tr><th>No.</th><th>可能な厳密序列</th><th>勝者</th><th>プレビュー</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<div class="explorer-controls"><button type="button" class="btn" data-explorer-page="prev" '+(s.page===0?'disabled':'')+'>← 前の120件</button><button type="button" class="btn" data-explorer-page="next" '+(!hasNext?'disabled':'')+'>次の120件 →</button><span class="explorer-status">'+pageSummary+'（'+(s.page+1)+'ページ目）</span></div>'+
       '<div class="ranking-note'+(s.finished?'':' warning')+'">'+endMessage+'</div>'+
       '<div class="explorer-controls"><label for="explorerCandidate">候補別の勝利例：</label><select id="explorerCandidate">'+optionHtml+'</select><button type="button" class="btn" data-explorer-target '+(!s.targetId||s.targetBusy||!!found||s.targetExhausted?'disabled':'')+'>'+(s.targetBranches?'探索を続ける':'勝つ序列を探す')+'</button></div>'+
       (found?'<div class="explorer-found">☞ '+formatHtml(candidates.find(c=>c.id===s.targetId)?.label||'(無題)')+' の勝利例：'+foundLabel+' <button class="btn" data-explorer-preview-found>この序列で表示</button></div>':'')+
-      '<div class="ranking-note">'+targetStatus+(s.targetBusy?'（探索中）':'')+' 探索は途中で中断・再開でき、見つからない場合も上限到達だけで「勝てない」とは判定しない。</div></details></section>';
+      '<div class="ranking-note">'+targetStatus+(s.targetBusy?'（探索中）':'')+' 探索は途中で中断・再開でき、見つからない場合も上限到達だけで「勝てない」とは判定しません。</div></details></section>';
     target.querySelector('.ranking-scroll').scrollTop=s.page===0&&s.pages.length===1?oldScroll:Math.min(oldScroll,200);
   }
   async function searchExplorerCandidate(){
@@ -2645,13 +2724,13 @@ To the extent permitted by applicable law, the Software is provided as is, witho
   function setRankingMode(mode){
     if(mode!=='partial'&&mode!=='linear')return;
     state.rankingMode=mode;strictPreviewIds=null;rankingSource='base';render();
-    notify(mode==='partial'?'部分序列モード。優越関係を個別に登録できるよ。':'従来の線形序列モードに戻したよ。');
+    notify(mode==='partial'?'部分序列モード。優越関係を個別に登録できます。':'従来の線形序列モードに戻しました。');
   }
   function changePartialRelation(type){
     const from=$('#partialFrom').value,to=$('#partialTo').value;
-    if(!from||!to||from===to)return notify('異なる2つの制約を選んでね。');
-    if(type==='edge'&&state.partialEdges.some(e=>e.from===from&&e.to===to))return notify('この優越関係は登録済みだよ。');
-    if(type==='negative'&&state.partialNegatives.some(e=>e.from===from&&e.to===to))return notify('この否定情報は登録済みだよ。');
+    if(!from||!to||from===to)return notify('異なる2つの制約を選択してください。');
+    if(type==='edge'&&state.partialEdges.some(e=>e.from===from&&e.to===to))return notify('この優越関係は登録済みです。');
+    if(type==='negative'&&state.partialNegatives.some(e=>e.from===from&&e.to===to))return notify('この否定情報は登録済みです。');
     let edges=state.partialEdges.map(e=>({...e})),ties=state.partialTies.map(g=>[...g]),negatives=state.partialNegatives.map(e=>({...e}));
     if(type==='edge')edges.push({from,to});
     else if(type==='negative')negatives.push({from,to});
@@ -2660,8 +2739,8 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       const combined=[...new Set([from,to,...matches.flat()])];
       ties=ties.filter(g=>!matches.includes(g));ties.push(combined);
     }
-    try{validateNegativeModel(state.constraints,edges,ties,negatives);}catch(err){notify('登録できないよ: '+err.message);return;}
-    state.partialEdges=edges;state.partialTies=ties;state.partialNegatives=negatives;strictPreviewIds=null;render();notify(type==='edge'?'優越関係を登録したよ。':type==='negative'?'否定的な序列情報を登録したよ。':'同位グループを登録したよ。');
+    try{validateNegativeModel(state.constraints,edges,ties,negatives);}catch(err){notify('登録できません: '+err.message);return;}
+    state.partialEdges=edges;state.partialTies=ties;state.partialNegatives=negatives;strictPreviewIds=null;render();notify(type==='edge'?'優越関係を登録しました。':type==='negative'?'否定的な序列情報を登録しました。':'同位グループを登録しました。');
   }
   function removePartialRelation(type,index){
     if(type==='edge'){if(!state.partialEdges[index])return;state.partialEdges.splice(index,1);}
@@ -2690,7 +2769,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     const edges=orderRelations(state.partialEdges.map((e,i)=>({e,index:i,sortName:partialLabel([e.from])+' ≫ '+partialLabel([e.to])}))).map(({e,index:i})=>`<div class="partial-relation"><span><span class="rank-constraint">${formatHtml(partialLabel([e.from]),true)}</span> ≫ <span class="rank-constraint">${formatHtml(partialLabel([e.to]),true)}</span>${state.constraints.some(c=>(c.id===e.from||c.id===e.to)&&c.hidden)?' <small>（非表示制約を含む）</small>':''}</span><button class="iconbtn delete" data-partial-remove="edge" data-rel-index="${i}" title="この関係を解除">×</button></div>`);
     const negatives=orderRelations(state.partialNegatives.map((e,i)=>({e,index:i,sortName:partialLabel([e.from])+' ≫ '+partialLabel([e.to])}))).map(({e,index:i})=>`<div class="partial-relation negated"><span>¬(<span class="rank-constraint">${formatHtml(partialLabel([e.from]),true)}</span> ≫ <span class="rank-constraint">${formatHtml(partialLabel([e.to]),true)}</span>) <small>否定的な情報</small></span><button class="iconbtn delete" data-partial-remove="negative" data-rel-index="${i}" title="否定情報を解除">×</button></div>`);
     const ties=orderRelations(state.partialTies.map((group,i)=>({group,index:i,sortName:partialLabel(group)}))).map(({group,index:i})=>`<div class="partial-relation"><span>{<span class="rank-constraint">${formatHtml(partialLabel(group),true)}</span>} <small>同位グループ</small></span><button class="iconbtn delete" data-partial-remove="tie" data-rel-index="${i}" title="この同位グループを解除">×</button></div>`);
-    edgeBox.innerHTML=edges.concat(negatives,ties).join('')||'<p class="hint">登録済みの関係はないよ。すべての制約間の優越関係が未確定の状態だね。</p>';
+    edgeBox.innerHTML=edges.concat(negatives,ties).join('')||'<p class="hint">登録済みの関係はありません。すべての制約間の優越関係が未確定の状態です。</p>';
     const g=partialGraph();
     const n=g.nodes.length,isolated=g.nodes.filter((_,i)=>!g.edges.some(([a,b])=>a===i||b===i)).length;
     $('#partialStatus').textContent=`表示中 ${n}グループ ／ 肯定的な関係 ${g.edges.length}本 ／ 否定 ${state.partialNegatives.length}件 ／ 接続なし ${isolated}グループ。線がない2制約は、既知の経路がなければ関係未確定。`;
@@ -2848,7 +2927,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
   }
 
   function buildPartialTreeSVG(graph=partialGraph()){
-    if(!graph.nodes.length)throw Error('表示中の制約がないよ。');
+    if(!graph.nodes.length)throw Error('表示中の制約がありません。');
     const {measure,wrap}=rankingMeasure();
     const fontSize=17,nodeGap=37,levelGap=100,margin=48;
     const fullyUnplaced=detachedConstraintIndices(graph);
@@ -2936,14 +3015,14 @@ To the extent permitted by applicable law, the Software is provided as is, witho
 
   function saveJSON(){
     const json=JSON.stringify(state,null,2)+'\n';const blob=new Blob([json],{type:'application/json;charset=utf-8'});
-    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ot-tableau-data.json';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('JSONを書き出したよ。');
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='ot-tableau-data.json';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('JSONを書き出しました。');
   }
   async function importJSON(file){if(!file)return;
-    if(file.size>MAX_JSON_BYTES)return notify('JSONが大きすぎるよ（最大2 MB）。');
+    if(file.size>MAX_JSON_BYTES)return notify('JSONが大きすぎます（最大2 MB）。');
     try{const parsed=JSON.parse(await file.text());const loaded=normalize(parsed);
-      if(!confirm('読み込んだJSONで現在の入力・候補・制約を置き換える？'))return;
-      state=loaded;strictPreviewIds=null;tableauProbeOn=false;probeOrderIds=null;probeInputId=null;editMode=true;render();notify('JSONを読み込んだよ。');
-    }catch(err){notify('読込できなかったよ: '+err.message);}finally{$('#fileInput').value='';}
+      if(!confirm('読み込んだJSONで現在の入力・候補・制約を置き換えますか？'))return;
+      state=loaded;strictPreviewIds=null;tableauProbeOn=false;probeOrderIds=null;probeInputId=null;editMode=true;render();notify('JSONを読み込みました。');
+    }catch(err){notify('読込できませんでした: '+err.message);}finally{$('#fileInput').value='';}
   }
   document.addEventListener('click',e=>{
     const t=e.target.closest('button');if(!t)return;
@@ -2970,52 +3049,52 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       }else if(preset==='defaults'){
         const previous=uiPrefs;uiPrefs=defaultUiPreferences();for(const key of ['theme','formatSmallCaps','formatGreekNormal','formatSuperscript','formatSubscript','showAmbiguousFatalNote','constraintPanelMode','treeLineStyle','treeLayoutMode','partialRelationSort','rankingTextMode','rankingCopyFontPt','treeUnplacedMode','treeUnplacedLabelMode'])uiPrefs[key]=previous[key];
       }
-      saveUiPreferences();render();notify('操作ボタンの表示設定を更新したよ。');return;
+      saveUiPreferences();render();notify('操作ボタンの表示設定を更新しました。');return;
     }
     if(t.hasAttribute('data-open-provenance')){openLibraryProvenance(t.dataset.openProvenance);return;}
     if(t.hasAttribute('data-detach-provenance')){
       const c=state.constraints[Number(t.dataset.detachProvenance)];
-      if(c?.libraryRef&&confirm(`制約「${c.name}」の出典への紐づけを外す？ 制約と違反数は保持するよ。`)){
-        delete c.libraryRef;render();notify('出典への紐づけのみ解除したよ。');
+      if(c?.libraryRef&&confirm(`制約「${c.name}」の出典への紐づけを解除しますか？ 制約と違反数は保持します。`)){
+        delete c.libraryRef;render();notify('出典への紐づけのみ解除しました。');
       }return;
     }
     if(t.id==='libImportButton'){ $('#libFileInput').click();return; }
     if(t.id==='libExportButton'){exportLibraryJSON();return;}
-    if(t.id==='libResetButton'){
-      if(confirm('制約ライブラリを初期30件に戻す？ 現在のタブローは保持するよ。')){
-        libraryData=validateLibrary(ROA_LIBRARY_SEED);librarySelectedId=libraryData.constraints[0]?.id??null;
-        $('#libSearch').value='';$('#libCategory').value='';$('#libSource').value='';saveLibrary();renderLibrary();notify('制約ライブラリを初期30件に戻したよ。');
-      }return;
+    if(t.id==='libNew')return openLibraryEditor('');
+    if(t.id==='libCancel')return $('#libDialog').close();
+    if(t.id==='libLegacy'){
+      try{replaceLibrary(validateLibrary(JSON.parse(localStorage.getItem(OLD_LIBRARY_KEY))));}
+      catch(err){notify('旧版のデータを読み込めませんでした。'+err.message);}return;
     }
     if(t.hasAttribute('data-library-select')){librarySelectedId=t.dataset.librarySelect;renderLibrary();return;}
-    if(t.hasAttribute('data-library-add')){addLibraryConstraint(t.dataset.libraryAdd);return;}
-    if(t.hasAttribute('data-library-save')){updateLibraryItem(t.dataset.librarySave);return;}
-    if(t.hasAttribute('data-library-reset-entry')){resetLibraryItem(t.dataset.libraryResetEntry);return;}
+    if(t.hasAttribute('data-library-add'))return addLibraryConstraint(t.dataset.libraryAdd);
+    if(t.hasAttribute('data-library-edit'))return openLibraryEditor(t.dataset.libraryEdit);
+    if(t.hasAttribute('data-library-remove'))return removeEntry(t.dataset.libraryRemove);
     if(t.hasAttribute('data-go-tableau')){setWorkspaceView('tableau');return;}
     if(t.id==='redrawRankingTree'){
       treeLayoutVariant=(treeLayoutVariant+1)%2;
       renderRankingExport();
       const scroller=$('#rankingDiagramPreview')?.closest('.rank-preview-scroller');
       if(scroller){scroller.scrollTop=0;scroller.scrollLeft=0;}
-      notify('現在の制約序列から階層図を整列・再描画したよ（序列データは変更なし）。');return;
+      notify('現在の制約序列から階層図を整列・再描画しました（序列データは変更なし）。');return;
     }
     if(t.hasAttribute('data-rank-image')){exportRankingPicture(t.dataset.rankImage,t.dataset.rankFormat);return;}
     if(t.hasAttribute('data-rank-copy')){copyRankingText(t.dataset.rankCopy==='rich');return;}
     if(t.hasAttribute('data-rank-html')){saveRankingHTML();return;}
     if(t.hasAttribute('data-rank-rtf')){saveRankingRTF();return;}
     if(t.id==='loadPartialExample'){
-      if(!confirm('現在の入力・候補・制約を4制約の例で置き換える？ 先にJSON保存しておくと復元できるよ。'))return;
-      state=samplePartial();strictPreviewIds=null;tableauProbeOn=false;probeOrderIds=null;probeInputId=null;rankingSource='base';editMode=true;render();notify('Foot-Form ≫ Anchor ≫ O-Contiguity ／ Foot-Form ≫ Dep の例を作成したよ。');return;
+      if(!confirm('現在の入力・候補・制約を4制約の例で置き換えますか？ あらかじめJSON形式で保存すると復元できます。'))return;
+      state=samplePartial();strictPreviewIds=null;tableauProbeOn=false;probeOrderIds=null;probeInputId=null;rankingSource='base';editMode=true;render();notify('Foot-Form ≫ Anchor ≫ O-Contiguity ／ Foot-Form ≫ Dep の例を作成しました。');return;
     }
     if(t.hasAttribute('data-partial-add'))return changePartialRelation(t.dataset.partialAdd);
     if(t.hasAttribute('data-reset-tableau-settings')){
-      const input=selectedInput();if(input){input.tableauOverrides={};strictPreviewIds=null;tableauSettingsOpen=true;renderMain();save();notify('この入力のタブロー表示・評価設定を戻したよ。');}return;
+      const input=selectedInput();if(input){input.tableauOverrides={};strictPreviewIds=null;tableauSettingsOpen=true;renderMain();save();notify('この入力のタブロー表示・評価設定を戻しました。');}return;
     }
     if(t.hasAttribute('data-partial-remove'))return removePartialRelation(t.dataset.partialRemove,Number(t.dataset.relIndex));
     if(t.id==='addConstraint')return addConstraint();
     if(t.id==='importButton')return $('#fileInput').click();
     if(t.id==='exportButton')return saveJSON();
-    if(t.id==='resetButton'){if(confirm('編集内容を消してサンプルに戻す？（先にJSONを書き出すと保存できるよ）')){state=sample();strictPreviewIds=null;tableauProbeOn=false;probeOrderIds=null;probeInputId=null;editMode=true;render();notify('サンプルに戻したよ。');}return;}
+    if(t.id==='resetButton'){if(confirm('編集内容を消してサンプルに戻しますか？ 必要なデータは事前にJSON形式で保存してください。')){state=sample();strictPreviewIds=null;tableauProbeOn=false;probeOrderIds=null;probeInputId=null;editMode=true;render();notify('サンプルに戻しました。');}return;}
     if(t.hasAttribute('data-move')){const from=Number(t.dataset.index);return reorder(from,from+(t.dataset.move==='up'?-1:1));}
     if(t.hasAttribute('data-remove-constraint'))return removeConstraint(Number(t.dataset.removeConstraint));
     if(t.hasAttribute('data-toggle-tableau-constraint'))return toggleTableauConstraint(Number(t.dataset.toggleTableauConstraint));
@@ -3030,8 +3109,8 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     if(t.hasAttribute('data-close-diagnosis')){diagnosedCandidateId=null;$('#diagnosisPanel').innerHTML='';renderMain();return;}
     if(t.hasAttribute('data-diagnosis-preview')){
       const example=diagnosisPreviewExamples[Number(t.dataset.diagnosisPreview)];
-      if(!example)return notify('この序列の例は現在利用できないよ。');
-      chooseStrictPreview(example.ids);renderMain();notify('敗退原因の例となる厳密序列でプレビューしているよ。');return;
+      if(!example)return notify('この序列の例は現在利用できません。');
+      chooseStrictPreview(example.ids);renderMain();notify('敗退原因の例となる厳密序列でプレビューしています。');return;
     }
     if(t.hasAttribute('data-copy-candidate'))return duplicateCandidate(t.dataset.copyCandidate);
     if(t.hasAttribute('data-move-candidate'))return moveCandidateWithinGroup(t.dataset.candidateId,t.dataset.moveCandidate==='up'?-1:1);
@@ -3055,16 +3134,16 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       const input=selectedInput();if(!input)return;
       const session=explorerSession(input),idx=Number(t.dataset.explorerPreview);
       const row=session.pages[session.page]?.[idx];
-      if(!row)return notify('表示されている厳密序列を見つけられなかったよ。');
+      if(!row)return notify('表示されている厳密序列を見つかりませんでした。');
       chooseStrictPreview(row.order.map(c=>c.id));
-      renderMain();notify('選択した厳密序列のタブローをプレビューしているよ。');return;
+      renderMain();notify('選択した厳密序列のタブローをプレビューしています。');return;
     }
     if(t.hasAttribute('data-explorer-preview-found')){
       const input=selectedInput();if(!input)return;
       const witness=explorerSession(input).targetWitness;
       if(!witness)return;
       chooseStrictPreview(witness.order.map(c=>c.id));
-      renderMain();notify('指定候補が勝つ厳密序列をプレビューしているよ。');return;
+      renderMain();notify('指定候補が勝つ厳密序列をプレビューしています。');return;
     }
     if(t.hasAttribute('data-explorer-target')){searchExplorerCandidate();return;}
     if(t.hasAttribute('data-preview-ranking')){
@@ -3073,17 +3152,18 @@ To the extent permitted by applicable law, the Software is provided as is, witho
       const chosen=state.rankingMode==='partial'
         ? partialStrictRankings(effectivePartialGraph(input),index+1)[index]
         : expandedRankings(evaluationTiers(input),visibleCandidates(input),index+1)[index];
-      if(!chosen)return notify('この序列は表示できないよ。');
+      if(!chosen)return notify('この序列は表示できません。');
       chooseStrictPreview((Array.isArray(chosen)?chosen:chosen.order).map(c=>c.id));
-      renderMain();notify('選択した厳密序列で表示中。☞・*!・画像出力を切り替えたよ。');return;
+      renderMain();notify('選択した厳密序列で表示中。☞・*!・画像出力を切り替えました。');return;
     }
     if(t.hasAttribute('data-stop-probe')){probeStop();return;}
     if(t.hasAttribute('data-clear-preview')){
-      strictPreviewIds=null;renderMain();notify('同位制約の評価に戻したよ。');return;
+      strictPreviewIds=null;renderMain();notify('同位制約の評価に戻しました。');return;
     }
     if(t.hasAttribute('data-export-image')){exportImage(t.dataset.exportImage);return;}
     if(t.hasAttribute('data-print')){const prior=editMode;editMode=false;renderMain();requestAnimationFrame(()=>{window.print();if(prior){editMode=true;renderMain();}});return;}
   });
+  $('#libForm').addEventListener('submit',submitLibrary);
   document.addEventListener('input',e=>{
     const t=e.target;
     if(t.id==='libSearch'){renderLibrary();return;}
@@ -3138,7 +3218,7 @@ To the extent permitted by applicable law, the Software is provided as is, witho
     if(t.id==='libFileInput')return importLibraryJSON(t.files[0]);
     if(t.id==='candidateCopyMode'){
       state.copyMode=['name','name-violations','all'].includes(t.value)?t.value:'name-violations';
-      save();notify('候補の複製設定を更新したよ。');return;
+      save();notify('候補の複製設定を更新しました。');return;
     }
     if(t.hasAttribute('data-ranking-mode'))return setRankingMode(t.value);
     if(t.hasAttribute('data-tableau-setting')){
