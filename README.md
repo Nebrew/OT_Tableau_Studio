@@ -1,5 +1,7 @@
 # OT Tableau Studio
 
+[ブラウザで開く](https://nebrew.github.io/OT_Tableau_Studio/) · [ライセンス全文](LICENSE.md)
+
 最適性理論のタブローを作成し、制約序列と勝者の関係を調べるオフラインツール。
 
 ## 使い方
@@ -28,3 +30,10 @@ python tests/smoke.py
 ```
 
 既存のChromiumを使う場合は環境変数 CHROMIUM に実行ファイルの絶対パスを指定できる。画像の見た目は、出力を開いてIPAの結合記号と罫線の位置を確認する。
+
+## ライセンスと連絡先
+
+OT Tableau Studio v9.6 · © 2026 Daisuke SAKUMOTO  
+[Research Tool Sharing License 1.0](LICENSE.md) を適用します。ROAの文献など第三者の著作物は対象外です。
+
+問い合わせ窓口：sakumoto.daisuke.p60[at]kyoto-u.jp
