@@ -7,15 +7,15 @@ const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1
 for (const source of scripts) new Script(source)
 const app = scripts.find(s => s.includes('function evaluate(input)'))
 // Expose the real functions inside the IIFE before the DOM event bindings.
-const boundary = app.indexOf("  document.addEventListener('click'")
+const boundary = app.lastIndexOf("  document.addEventListener('click'")
 assert.ok(boundary > 0)
 const api = new Script(app.slice(0, boundary) + `
-    return {sample, normalize, editLibrary, validateLibrary, loadLibrary, withSources,
+    return {historyTest(){render=()=>{};notify=()=>{};state=normalize(sample());last=JSON.stringify(state);const x=state.inputs[0];x.memo="note";checkpoint(JSON.stringify(state),null,0);state.activeInputId=state.inputs[1].id;checkpoint(JSON.stringify(state),null,1);const size=past.length;restore99(true);const undone=state.inputs[0].memo;restore99(false);return [size,undone,state.inputs[0].memo]},sample, samplePartial, append99, cloneInput99, zip99, checkpoint, past, future, normalize, editLibrary, validateLibrary, loadLibrary, withSources,
       snapshot(data,entry){libraryData=data;return snapshotForLibrary(entry)}, winners(data) {
       state = normalize(data)
       return [...evaluate(state.inputs[0]).winners].map(i => visibleCandidates(state.inputs[0])[i].id)
     }}
-  })()`).runInNewContext({localStorage: {getItem: () => null}}, {timeout: 3000})
+  })()`).runInNewContext({TextEncoder,Blob,localStorage: {getItem: () => null}}, {timeout: 3000})
 
 const data = api.normalize(api.sample())
 data.inputs[0].label = '/sɛnfd̥/'
@@ -51,3 +51,22 @@ assert.equal(api.validateLibrary(remaining).sources.length,1)
 assert.equal(api.withSources(remaining,[],second.item).sources.length,0)
 assert.throws(()=>api.validateLibrary({...lib,sources:[]}),/項目ID/)
 console.log('PASS: empty library, create, edit, shared citations, JSON, snapshot, deletion')
+
+assert.deepEqual(Array.from(api.historyTest()),[1,'','note'])
+const base=api.normalize(api.sample())
+base.inputs[0].memo='ʔ'
+base.inputs[0].tableauOverrides.max='mask'
+const clone=api.cloneInput99(base.inputs[0])
+assert.notEqual(clone.id,base.inputs[0].id)
+assert.notEqual(clone.candidates[0].id,base.inputs[0].candidates[0].id)
+clone.candidates[0].violations.max=777
+assert.notEqual(base.inputs[0].candidates[0].violations.max,777)
+const joined=api.append99(base,api.normalize(base))
+assert.equal(joined.inputs.length,base.inputs.length*2)
+assert.equal(joined.inputs[base.inputs.length].memo,'ʔ')
+assert.equal(joined.inputs[base.inputs.length].tableauOverrides.max,'mask')
+assert.throws(()=>api.append99(base,api.normalize(api.samplePartial())))
+const bytes=new TextEncoder().encode('test')
+const zip=api.zip99([{name:'001-ŋ.svg',data:bytes},{name:'002-ʔ.svg',data:bytes}])
+assert.equal(new DataView(await zip.arrayBuffer()).getUint32(0,true),0x04034b50)
+console.log('PASS: history, clone isolation, merge, ZIP')
